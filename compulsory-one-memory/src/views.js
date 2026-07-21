@@ -85,6 +85,7 @@ function renderToday(state) {
           <p>${stats.due ? `其中 ${stats.due} 张记忆已经到期，优先把它们捞回来。` : '今天从核心知识开始，系统会自动交错六章内容。'}</p>
           <button class="primary-action" data-start-session="mixed"><span>开始今日复习</span>${icon('arrow')}</button>
           <small>答案默认隐藏 · 每次评分立即保存</small>
+          <a class="framework-bridge" href="../compulsory-one-framework/"><span><b>还没有形成知识框架？</b><small>先梳理关系，再回来检查记忆</small></span><em>进入知识框架搭建器 ↗</em></a>
         </div>
       </article>
 

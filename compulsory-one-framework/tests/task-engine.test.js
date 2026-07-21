@@ -68,4 +68,5 @@ test('daily queue prioritizes due blanks, then weak and unseen work', () => {
   assert.equal(queue[0].id, dueBlank.id);
   assert.ok(queue.length <= 6);
   assert.ok(new Set(queue.map((item) => item.chapterId)).size >= 2);
+  assert.deepEqual([...new Set(queue.map((item) => item.type))].sort(), ['blank', 'classify', 'connect', 'retell'].sort());
 });

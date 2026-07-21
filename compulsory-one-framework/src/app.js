@@ -54,11 +54,6 @@ export function createApp(root, storage = globalThis.localStorage) {
     if (action === 'map-mode') setState({ mapMode: target.dataset.mode });
     if (action === 'answer-classify' && !state.result) setState({ response: { ...state.response, [target.dataset.node]: target.dataset.value } });
     if (action === 'answer-connect' && !state.result) setState({ response: { from: state.activeTask.answer.from, to: state.activeTask.answer.to, relation: target.dataset.value } });
-    if (action === 'answer-retell' && !state.result) {
-      const current = new Set(Array.isArray(state.response) ? state.response : []);
-      target.querySelector('input')?.checked ? current.add(target.dataset.node) : current.delete(target.dataset.node);
-      setState({ response: [...current] });
-    }
     if (action === 'submit-task' && state.activeTask) {
       const result = gradeTask(state.activeTask, state.response);
       persist(applyTaskResult(progress, state.activeTask, result));

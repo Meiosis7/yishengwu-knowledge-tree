@@ -97,8 +97,12 @@ export function buildDailyTasks(tasks, progress, { now = Date.now(), limit = 6, 
   const selected = [];
   const selectedIds = new Set();
   const chapters = [...new Set(eligible.map(({ task }) => task.chapterId))];
-  for (const chapter of chapters) {
-    const candidate = eligible.find(({ task }) => task.chapterId === chapter && !selectedIds.has(task.id));
+  const typeCycle = ['classify', 'connect', 'blank', 'retell'];
+  for (const [chapterIndex, chapter] of chapters.entries()) {
+    const chapterCandidates = eligible.filter(({ task }) => task.chapterId === chapter && !selectedIds.has(task.id));
+    const candidate = chapterCandidates.find(({ priority }) => priority <= 1)
+      || chapterCandidates.find(({ task }) => task.type === typeCycle[chapterIndex % typeCycle.length])
+      || chapterCandidates[0];
     if (candidate && selected.length < limit) {
       selected.push(candidate.task);
       selectedIds.add(candidate.task.id);

@@ -32,6 +32,13 @@ test('today renders one primary review action and six chapter summaries', () => 
   assert.match(html, /171/);
 });
 
+test('memory home keeps review primary and links to the framework builder', () => {
+  const html = renderApp(state());
+  assert.match(html, /开始今日复习/);
+  assert.match(html, /进入知识框架搭建器/);
+  assert.match(html, /\.\.\/compulsory-one-framework\//);
+});
+
 test('chapters view renders all nineteen curriculum sections', () => {
   const html = renderApp(state({ view: 'chapters' }));
   assert.equal((html.match(/data-section-id=/g) || []).length, 19);
