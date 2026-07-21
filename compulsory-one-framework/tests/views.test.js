@@ -7,8 +7,14 @@ import { renderFrameworkApp } from '../src/views.js';
 
 function state(overrides = {}) {
   return {
-    view: 'overview',
+    view: 'learn',
     selectedChapterId: 'c1',
+    selectedSectionId: 'c1s1',
+    lessonScreen: 'catalog',
+    lessonPhase: 'study',
+    reciteIndex: 0,
+    answerRevealed: false,
+    recallMarks: {},
     mapMode: 'skeleton',
     progress: createFrameworkProgress(),
     dailyTasks: buildTasks.slice(0, 6),
@@ -19,11 +25,12 @@ function state(overrides = {}) {
   };
 }
 
-test('overview renders the six chapter spine and one primary build action', () => {
+test('app opens with knowledge learning before framework checking', () => {
   const html = renderFrameworkApp(state());
-  assert.equal((html.match(/data-spine-chapter/g) || []).length, frameworkChapters.length);
-  assert.match(html, /开始搭建今日框架/);
-  assert.match(html, /先搭框架，再练记忆/);
+  assert.equal((html.match(/data-lesson-card/g) || []).length, 19);
+  assert.match(html, /开始学习第一节/);
+  assert.ok(html.indexOf('学知识') < html.indexOf('框架检查'));
+  assert.doesNotMatch(html, /开始搭建今日框架/);
 });
 
 test('map renders three layers and nineteen curriculum sections', () => {

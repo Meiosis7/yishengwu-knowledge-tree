@@ -8,8 +8,10 @@ import {
   getNode,
 } from './framework-data.js';
 import { frameworkStats } from './framework-stats.js';
+import { renderLearnView } from './lesson-views.js';
 
 const icons = {
+  learn: '<path d="M4 5.5A3.5 3.5 0 0 1 7.5 2H12v17H7.5A3.5 3.5 0 0 0 4 22zM20 5.5A3.5 3.5 0 0 0 16.5 2H12v17h4.5A3.5 3.5 0 0 1 20 22z"/>',
   overview: '<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/>',
   map: '<circle cx="5" cy="12" r="2.5"/><circle cx="19" cy="6" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="m7.5 11 9-4M7.5 13l9 4"/>',
   build: '<path d="M5 4h14v16H5zM8 8h8M8 12h5M8 16h7"/>',
@@ -38,11 +40,11 @@ function progressRing(value, label = '已稳定') {
 
 function shell(state, content) {
   const items = [
-    ['overview', '总览'], ['map', '知识地图'], ['build', '开始搭建'], ['mine', '我的框架'],
+    ['learn', '学知识'], ['map', '知识地图'], ['build', '框架检查'], ['mine', '我的学习'],
   ];
   return `<div class="app-shell">
     <header class="topbar">
-      <button class="brand" data-action="go" data-view="overview" aria-label="回到总览">
+      <button class="brand" data-action="go" data-view="learn" aria-label="回到学习首页">
         <span class="brand__mark"><i></i><i></i><i></i></span>
         <span><b>一生物</b><small>KNOWLEDGE LAB</small></span>
       </button>
@@ -52,7 +54,7 @@ function shell(state, content) {
     <div class="workspace">
       <aside class="sidebar" aria-label="主要导航">
         <nav>${items.map(([view, label]) => `<button class="nav-item ${state.view === view ? 'is-active' : ''}" data-action="go" data-view="${view}">${icon(view)}<span>${label}</span></button>`).join('')}</nav>
-        <div class="sidebar__principle"><span>学习回路</span><b>理解 → 搭建<br>→ 回忆 → 加固</b></div>
+        <div class="sidebar__principle"><span>学习回路</span><b>梳理 → 背诵<br>→ 检查 → 加固</b></div>
       </aside>
       <main class="main" id="main-content">${content}</main>
     </div>
@@ -211,7 +213,7 @@ function mineView(state) {
 }
 
 export function renderFrameworkApp(state) {
-  const pages = { overview, map: mapView, build: buildView, mine: mineView };
-  const render = pages[state.view] || overview;
+  const pages = { learn: renderLearnView, overview, map: mapView, build: buildView, mine: mineView };
+  const render = pages[state.view] || renderLearnView;
   return shell(state, render(state));
 }

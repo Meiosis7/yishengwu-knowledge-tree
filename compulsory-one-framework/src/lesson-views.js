@@ -1,0 +1,145 @@
+import { getLesson, lessonCatalog } from './lesson-model.js';
+
+const esc = (value = '') => String(value)
+  .replaceAll('&', '&amp;')
+  .replaceAll('<', '&lt;')
+  .replaceAll('>', '&gt;')
+  .replaceAll('"', '&quot;');
+
+function learningPath(active = 1) {
+  const steps = [
+    ['01', '知识梳理', '先看完整解释'],
+    ['02', '分段背诵', '逐点遮盖回忆'],
+    ['03', '框架检查', '不看资料重建'],
+    ['04', '记忆巩固', '按间隔再次提取'],
+  ];
+
+  return `<ol class="learning-path">${steps.map(([number, title, note], index) => `
+    <li class="${index + 1 === active ? 'is-active' : ''} ${index + 1 < active ? 'is-done' : ''}">
+      <span>${number}</span><div><b>${title}</b><small>${note}</small></div>
+    </li>`).join('')}</ol>`;
+}
+
+function renderCatalog() {
+  const catalog = lessonCatalog();
+  const first = catalog[0].lessons[0];
+
+  return `<section class="page learn-page learn-catalog-page">
+    <div class="learn-hero">
+      <div class="learn-hero__copy">
+        <div class="eyebrow"><span></span> STUDY FIRST · TEST LATER</div>
+        <p class="learn-kicker">必修一 · 分子与细胞</p>
+        <h1>先看懂知识，<br><em>再把它背进脑子里。</em></h1>
+        <p>每节课先展示完整知识梳理和逻辑关系；背熟以后，再进入框架重建与记忆检查。</p>
+        <button class="button button--primary" data-action="open-lesson" data-section="${first.id}"><span>开始学习第一节</span><b>→</b></button>
+      </div>
+      <aside class="learn-hero__manifesto">
+        <span>LEARNING ORDER</span><strong>看懂</strong><i>→</i><strong>背出</strong><i>→</i><strong>重建</strong><i>→</i><strong>巩固</strong>
+        <p>检查永远放在知识输入之后。</p>
+      </aside>
+    </div>
+    ${learningPath(1)}
+    <div class="section-heading lesson-catalog__heading"><div><span>19 LESSONS</span><h2>按课本顺序建立知识</h2></div><p>六章十九节，每节只处理一条清晰主线。选一节开始，先学再背。</p></div>
+    <div class="lesson-catalog">
+      ${catalog.map((chapter) => `<section class="lesson-chapter" style="--chapter:${chapter.color}">
+        <header><span>${chapter.number}</span><div><small>${chapter.question}</small><h3>${chapter.title}</h3></div></header>
+        <div>${chapter.lessons.map((lesson, index) => `<button class="lesson-card" data-lesson-card data-action="open-lesson" data-section="${lesson.id}">
+          <span>${String(index + 1).padStart(2, '0')}</span><div><small>第 ${index + 1} 节</small><b>${esc(lesson.title)}</b></div><em>学习 →</em>
+        </button>`).join('')}</div>
+      </section>`).join('')}
+    </div>
+  </section>`;
+}
+
+function lessonHeader(lesson, label) {
+  return `<header class="lesson-reader__head">
+    <button data-action="back-to-lessons">← 全部课程</button>
+    <div class="lesson-breadcrumb"><span>${lesson.chapter.number}</span><b>${esc(lesson.chapter.title)}</b><i>·</i><em>${esc(lesson.section.title)}</em></div>
+    <small>${label}</small>
+  </header>`;
+}
+
+function renderStudy(state, lesson) {
+  const relationByFrom = new Map(lesson.relations.map((relation) => [relation.from, relation]));
+
+  return `<section class="page lesson-reader" style="--chapter:${lesson.chapter.color}">
+    ${lessonHeader(lesson, 'KNOWLEDGE ORGANIZATION')}
+    <div class="lesson-intro">
+      <div><span>本节核心问题</span><h1>${esc(lesson.section.title)}</h1><p>${esc(lesson.chapter.question)}</p></div>
+      <aside><small>所在模块</small><b>${esc(lesson.module.title)}</b><span>${esc(lesson.module.cue)}</span></aside>
+    </div>
+    <div class="study-rule"><b>先看懂，再记住，最后不看资料讲出来。</b><span>现在只需要理解，不需要答题。</span></div>
+    <div class="knowledge-chain">
+      ${lesson.nodes.map((node, index) => {
+        const relation = relationByFrom.get(node.id);
+        return `<article class="knowledge-point" data-knowledge-point>
+          <div class="knowledge-point__index"><span>${String(index + 1).padStart(2, '0')}</span><i>${esc(node.kind)}</i></div>
+          <div class="knowledge-point__body"><h2>${esc(node.label)}</h2><p>${esc(node.summary)}</p>
+            <div class="memory-anchor"><small>记忆锚点</small><b>${esc(node.memoryCue)}</b></div>
+            <div class="knowledge-tags">${node.tags.map((tag) => `<span># ${esc(tag)}</span>`).join('')}</div>
+          </div>
+        </article>${relation ? `<div class="lesson-relation" data-lesson-relation><i></i><span>${esc(relation.relation)}</span><i></i></div>` : ''}`;
+      }).join('')}
+    </div>
+    <aside class="lesson-summary"><span>ONE-LINE FRAMEWORK</span><p>${lesson.nodes.map((node) => esc(node.label)).join(' → ')}</p></aside>
+    <div class="lesson-actions"><button class="button button--ghost" data-action="back-to-lessons">换一节课</button><button class="button button--primary" data-action="start-recite"><span>开始分段背诵</span><b>→</b></button></div>
+  </section>`;
+}
+
+function renderRecite(state, lesson) {
+  const node = lesson.nodes[Math.min(state.reciteIndex, lesson.nodes.length - 1)];
+  const progress = ((state.reciteIndex + (state.answerRevealed ? 0.5 : 0)) / lesson.nodes.length) * 100;
+
+  return `<section class="page lesson-reader lesson-recite" style="--chapter:${lesson.chapter.color}">
+    ${lessonHeader(lesson, 'CHUNKED RECITATION')}
+    ${learningPath(2)}
+    <div class="recall-progress"><span>逐点背诵</span><div><i style="--width:${progress}%"></i></div><b>${state.reciteIndex + 1} / ${lesson.nodes.length}</b></div>
+    <article class="recall-stage">
+      <div class="recall-stage__number">${String(state.reciteIndex + 1).padStart(2, '0')}</div>
+      <small>${esc(node.kind)} · 先背，再揭晓核对</small>
+      <h1>${esc(node.label)}</h1>
+      <div class="recall-cue"><span>提示只给一句</span><b>${esc(node.memoryCue)}</b></div>
+      ${state.answerRevealed ? `<div class="recall-answer" data-recall-answer><small>核对准确表述</small><p>${esc(node.summary)}</p><div>${node.tags.map((tag) => `<span># ${esc(tag)}</span>`).join('')}</div></div>` : '<div class="recall-cover"><span>？</span><p>先合上笔记，用自己的话说一遍。</p></div>'}
+      <div class="recall-actions">
+        ${state.answerRevealed ? `<button class="button button--ghost" data-action="mark-recall" data-mark="hard">还不熟，再见一次</button><button class="button button--primary" data-action="mark-recall" data-mark="known"><span>已经记住</span><b>→</b></button>` : '<button class="button button--primary" data-action="reveal-answer"><span>揭晓核对</span><b>↓</b></button>'}
+      </div>
+    </article>
+  </section>`;
+}
+
+function renderRetell(state, lesson) {
+  return `<section class="page lesson-reader" style="--chapter:${lesson.chapter.color}">
+    ${lessonHeader(lesson, 'WHOLE LESSON RETELL')}
+    ${learningPath(2)}
+    <article class="lesson-retell">
+      <span>60 SECOND RETELL</span><h1>整节串讲</h1><p>现在撤掉解释，只保留框架支点。沿着关系词，把本节知识完整讲一遍。</p>
+      <div class="retell-chain">${lesson.nodes.map((node, index) => `<div><small>${String(index + 1).padStart(2, '0')}</small><b>${esc(node.label)}</b></div>${lesson.relations[index] ? `<span>${esc(lesson.relations[index].relation)} ↓</span>` : ''}`).join('')}</div>
+      <div class="retell-question"><small>最后回到核心问题</small><b>${esc(lesson.chapter.question)}</b></div>
+      <button class="button button--primary" data-action="finish-lesson"><span>完成本节背诵</span><b>→</b></button>
+    </article>
+  </section>`;
+}
+
+function renderComplete(state, lesson) {
+  const hardCount = Object.values(state.recallMarks).filter((mark) => mark === 'hard').length;
+  return `<section class="page lesson-reader" style="--chapter:${lesson.chapter.color}">
+    ${lessonHeader(lesson, 'LESSON COMPLETE')}
+    <article class="lesson-complete">
+      <div class="lesson-complete__mark">✓</div><small>本节输入与背诵完成</small><h1>${esc(lesson.section.title)}</h1>
+      <p>你已经看过完整梳理，并完成了逐点背诵和整节串讲。${hardCount ? `其中 ${hardCount} 个知识点还不熟，框架检查会优先暴露断点。` : '下一步用不看资料的方式确认框架是否真的形成。'}</p>
+      <div class="completion-order"><span class="is-current">1 · 框架检查</span><i>→</i><span>2 · 记忆检查</span></div>
+      <div class="lesson-actions"><button class="button button--ghost" data-action="back-to-lessons">学习其他课程</button><button class="button button--primary" data-action="start-lesson-framework"><span>进入框架检查</span><b>→</b></button></div>
+      <a class="memory-after-framework" href="../compulsory-one-memory/">之后进入记忆检查 ↗</a>
+    </article>
+  </section>`;
+}
+
+export function renderLearnView(state) {
+  if (state.lessonScreen === 'catalog') return renderCatalog(state);
+
+  const lesson = getLesson(state.selectedSectionId) || getLesson('c1s1');
+  if (state.lessonPhase === 'recite') return renderRecite(state, lesson);
+  if (state.lessonPhase === 'retell') return renderRetell(state, lesson);
+  if (state.lessonPhase === 'complete') return renderComplete(state, lesson);
+  return renderStudy(state, lesson);
+}
