@@ -8,13 +8,20 @@ import {
   saveFrameworkProgress,
 } from './progress.js';
 import { applyTaskResult, buildDailyTasks, gradeTask } from './task-engine.js';
+import { getLesson } from './lesson-model.js';
 import { renderFrameworkApp } from './views.js';
 
 export function createApp(root, storage = globalThis.localStorage) {
   let progress = loadFrameworkProgress(storage);
   let state = {
-    view: 'overview',
+    view: 'learn',
     selectedChapterId: 'c1',
+    selectedSectionId: 'c1s1',
+    lessonScreen: 'catalog',
+    lessonPhase: 'study',
+    reciteIndex: 0,
+    answerRevealed: false,
+    recallMarks: {},
     mapMode: 'skeleton',
     progress,
     dailyTasks: buildDailyTasks(buildTasks, progress, { limit: 6 }),
@@ -48,7 +55,38 @@ export function createApp(root, storage = globalThis.localStorage) {
     const target = event.target.closest('[data-action]');
     if (!target) return;
     const action = target.dataset.action;
-    if (action === 'go') setState({ view: target.dataset.view, result: null });
+    if (action === 'go') setState({ view: target.dataset.view, lessonScreen: target.dataset.view === 'learn' ? 'catalog' : state.lessonScreen, result: null });
+    if (action === 'open-lesson') setState({
+      view: 'learn',
+      selectedSectionId: target.dataset.section,
+      lessonScreen: 'lesson',
+      lessonPhase: 'study',
+      reciteIndex: 0,
+      answerRevealed: false,
+      recallMarks: {},
+    });
+    if (action === 'back-to-lessons') setState({ view: 'learn', lessonScreen: 'catalog', lessonPhase: 'study', reciteIndex: 0, answerRevealed: false });
+    if (action === 'start-recite') setState({ lessonPhase: 'recite', reciteIndex: 0, answerRevealed: false, recallMarks: {} });
+    if (action === 'reveal-answer') setState({ answerRevealed: true });
+    if (action === 'mark-recall' && state.answerRevealed) {
+      const lesson = getLesson(state.selectedSectionId);
+      const node = lesson.nodes[state.reciteIndex];
+      const recallMarks = { ...state.recallMarks, [node.id]: target.dataset.mark };
+      const isLast = state.reciteIndex >= lesson.nodes.length - 1;
+      setState({
+        recallMarks,
+        lessonPhase: isLast ? 'retell' : 'recite',
+        reciteIndex: isLast ? state.reciteIndex : state.reciteIndex + 1,
+        answerRevealed: false,
+      });
+    }
+    if (action === 'start-retell') setState({ lessonPhase: 'retell', answerRevealed: false });
+    if (action === 'finish-lesson') setState({ lessonPhase: 'complete', answerRevealed: false });
+    if (action === 'start-lesson-framework') {
+      const chapterId = getLesson(state.selectedSectionId).chapter.id;
+      const queue = buildDailyTasks(buildTasks, progress, { chapterId, limit: 4 });
+      startQueue(queue.length ? queue : buildTasks.filter((task) => task.chapterId === chapterId));
+    }
     if (action === 'start-daily') startQueue();
     if (action === 'open-map' || action === 'select-map-chapter') setState({ view: 'map', selectedChapterId: target.dataset.chapter });
     if (action === 'map-mode') setState({ mapMode: target.dataset.mode });
