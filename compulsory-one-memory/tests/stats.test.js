@@ -24,11 +24,11 @@ test('chapter stats count learned, due, favorites and mastery', () => {
   assert.deepEqual(result[1], { chapterId: 'c2', total: 1, learned: 0, due: 0, favorites: 0, mastery: 0 });
 });
 
-test('overall stats identify the weakest learned chapter', () => {
+test('overall mastery is calibrated against the complete book and identifies the weakest learned chapter', () => {
   const progress = { a: { reviews: 1, level: 4 }, c: { reviews: 1, level: 1 } };
   const result = overallStats(chapters, cards, progress, now);
   assert.equal(result.learned, 2);
-  assert.equal(result.mastery, 50);
+  assert.equal(result.mastery, 33);
   assert.equal(result.weakestChapterId, 'c2');
 });
 

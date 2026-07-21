@@ -1,4 +1,5 @@
 import { cards, chapters } from './content.js';
+import { resetScrollPosition } from './navigation.js';
 import {
   addSession,
   createProgress,
@@ -55,10 +56,11 @@ export function createApp(root, storage = globalThis.localStorage) {
   };
   let toastTimer;
 
-  function render() {
+  function render(resetScroll = false) {
     state.now = Date.now();
     state.today = dateKey(state.now);
     root.innerHTML = renderApp(state);
+    if (resetScroll) resetScrollPosition(globalThis.window);
   }
 
   function persist() {
@@ -102,7 +104,7 @@ export function createApp(root, storage = globalThis.localStorage) {
       sessionResult: null,
       resetArmed: false,
     };
-    render();
+    render(true);
   }
 
   function finishSession() {
@@ -121,7 +123,7 @@ export function createApp(root, storage = globalThis.localStorage) {
     });
     persist();
     state.sessionResult = result;
-    render();
+    render(true);
   }
 
   function rateCurrent(rating) {
@@ -173,7 +175,7 @@ export function createApp(root, storage = globalThis.localStorage) {
     if (target.dataset.view) {
       state.view = target.dataset.view;
       state.resetArmed = false;
-      render();
+      render(true);
       return;
     }
     if (target.dataset.startSession) {
@@ -189,7 +191,7 @@ export function createApp(root, storage = globalThis.localStorage) {
     if (target.dataset.openChapter) {
       state.view = 'chapters';
       state.chapterId = target.dataset.openChapter;
-      render();
+      render(true);
       requestAnimationFrame(() => document.querySelector('.chapter-block.is-selected')?.scrollIntoView({ behavior: 'smooth', block: 'center' }));
       return;
     }

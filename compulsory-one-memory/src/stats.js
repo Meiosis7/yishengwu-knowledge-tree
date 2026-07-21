@@ -36,7 +36,7 @@ export function overallStats(chapters, cards, progress = {}, now = Date.now()) {
     learned: learnedCards.length,
     due: perChapter.reduce((sum, entry) => sum + entry.due, 0),
     favorites: perChapter.reduce((sum, entry) => sum + entry.favorites, 0),
-    mastery: learnedCards.length ? Math.round((levelTotal / (learnedCards.length * 5)) * 100) : 0,
+    mastery: cards.length ? Math.round((levelTotal / (cards.length * 5)) * 100) : 0,
     weakestChapterId: weakest?.chapterId,
     chapters: perChapter,
   };
