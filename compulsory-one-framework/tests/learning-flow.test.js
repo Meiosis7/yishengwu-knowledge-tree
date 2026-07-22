@@ -59,6 +59,38 @@ test('first lesson can start recall from any selected knowledge point', () => {
   assert.equal(app.getState().answerRevealed, false);
 });
 
+test('confirmations preserve scroll while new learning content resets it', () => {
+  const root = fakeRoot();
+  const scrollCalls = [];
+  const viewport = { scrollTo: (options) => scrollCalls.push(options) };
+  const app = createApp(root, fakeStorage(), viewport);
+
+  assert.equal(scrollCalls.length, 1, 'initial render starts at the top');
+
+  root.click({ action: 'open-lesson', section: 'c1s1' });
+  root.click({ action: 'select-lesson-activity', activity: 'recite-point', reciteIndex: '6' });
+  assert.equal(scrollCalls.length, 3, 'entering a lesson and a recall point resets scroll');
+
+  root.click({ action: 'reveal-answer' });
+  assert.equal(scrollCalls.length, 3, 'revealing the answer stays at the confirmation controls');
+
+  root.click({ action: 'mark-recall', mark: 'known' });
+  assert.equal(scrollCalls.length, 4, 'advancing to the next recall point resets scroll');
+
+  root.click({ action: 'open-lesson-menu' });
+  root.click({ action: 'select-lesson-activity', activity: 'framework-classify' });
+  assert.equal(scrollCalls.length, 6, 'opening a different activity resets scroll');
+
+  const item = app.getState().lessonFramework.classifyItems[0];
+  root.click({ action: 'choose-framework-module', value: item.moduleId });
+  root.click({ action: 'submit-framework-classify' });
+  assert.equal(scrollCalls.length, 6, 'choosing and confirming on the same framework item preserve scroll');
+
+  root.click({ action: 'next-framework-classify' });
+  assert.equal(scrollCalls.length, 7, 'the next framework item resets scroll');
+  assert.deepEqual(scrollCalls.at(-1), { top: 0, behavior: 'instant' });
+});
+
 test('every first lesson framework activity opens directly without changing mastery', () => {
   const root = fakeRoot();
   const app = createApp(root, fakeStorage());

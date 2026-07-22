@@ -12,7 +12,19 @@ import { getLesson } from './lesson-model.js';
 import { getLessonFramework } from './lesson-framework-model.js';
 import { renderFrameworkApp } from './views.js';
 
-export function createApp(root, storage = globalThis.localStorage) {
+function pageIdentity(state) {
+  if (state.view === 'learn') {
+    const reciteIndex = state.lessonPhase === 'recite' ? state.reciteIndex : '';
+    return `learn:${state.lessonScreen}:${state.selectedSectionId}:${state.lessonPhase}:${reciteIndex}`;
+  }
+  if (state.view === 'lesson-framework') {
+    return `lesson-framework:${state.selectedSectionId}:${state.lessonFrameworkPhase}:${state.lessonFrameworkIndex}`;
+  }
+  if (state.view === 'build') return `build:${state.activeTask?.id || ''}`;
+  return state.view;
+}
+
+export function createApp(root, storage = globalThis.localStorage, viewport = globalThis) {
   let progress = loadFrameworkProgress(storage);
   let state = {
     view: 'learn',
@@ -37,14 +49,15 @@ export function createApp(root, storage = globalThis.localStorage) {
     result: null,
   };
 
-  function render() {
+  function render(resetScroll = false) {
     root.innerHTML = renderFrameworkApp(state);
-    globalThis.scrollTo?.({ top: 0, behavior: 'instant' });
+    if (resetScroll) viewport.scrollTo?.({ top: 0, behavior: 'instant' });
   }
 
   function setState(patch) {
+    const previousPage = pageIdentity(state);
     state = { ...state, ...patch };
-    render();
+    render(pageIdentity(state) !== previousPage);
   }
 
   function startQueue(tasks = state.dailyTasks) {
@@ -250,7 +263,7 @@ export function createApp(root, storage = globalThis.localStorage) {
     }
   });
 
-  render();
+  render(true);
   return {
     getState: () => state,
     stats: () => frameworkStats(frameworkChapters, [], buildTasks, progress),
