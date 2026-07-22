@@ -44,19 +44,20 @@ test('app opens in the lesson catalog and enters knowledge organization before r
   assert.equal(app.getState().answerRevealed, true);
 });
 
-test('four honest recall marks lead to whole-lesson retell and completion', () => {
+test('twelve honest recall marks lead to whole-lesson retell and completion', () => {
   const root = fakeRoot();
   const app = createApp(root, fakeStorage());
   root.click({ action: 'open-lesson', section: 'c1s1' });
   root.click({ action: 'start-recite' });
 
-  for (let index = 0; index < 4; index += 1) {
+  for (let index = 0; index < 12; index += 1) {
     root.click({ action: 'reveal-answer' });
     root.click({ action: 'mark-recall', mark: index === 1 ? 'hard' : 'known' });
   }
 
   assert.equal(app.getState().lessonPhase, 'retell');
-  assert.equal(app.getState().recallMarks.c1s1n2, 'hard');
+  assert.equal(Object.keys(app.getState().recallMarks).length, 12);
+  assert.equal(app.getState().recallMarks['theory-content'], 'hard');
 
   root.click({ action: 'finish-lesson' });
   assert.equal(app.getState().lessonPhase, 'complete');

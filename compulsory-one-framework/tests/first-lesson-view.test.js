@@ -47,3 +47,31 @@ test('each module ends with a standard recitation and explicit traps', () => {
   assert.equal((html.match(/class="trap-list/g) || []).length, 3);
   assert.ok((html.match(/data-module-trap/g) || []).length >= 9);
 });
+
+test('first lesson recitation asks twelve precise questions and hides the answer', () => {
+  const html = renderLearnView({ ...state, lessonPhase: 'recite' });
+
+  assert.match(html, /1 \/ 12/);
+  assert.match(html, /细胞学说主要由谁建立/);
+  assert.match(html, /建立者与研究对象/);
+  assert.doesNotMatch(html, /data-recall-answer/);
+});
+
+test('revealed first lesson recall includes the exact answer and error boundary', () => {
+  const html = renderLearnView({ ...state, lessonPhase: 'recite', answerRevealed: true });
+
+  assert.match(html, /data-recall-answer/);
+  assert.match(html, /德国植物学家施莱登/);
+  assert.match(html, /罗伯特·虎克发现并命名/);
+  assert.match(html, /核对易错边界/);
+});
+
+test('first lesson retell is organized into three modules and twelve keywords', () => {
+  const html = renderLearnView({ ...state, lessonPhase: 'retell' });
+
+  assert.equal((html.match(/data-retell-module/g) || []).length, 3);
+  assert.equal((html.match(/data-retell-keyword/g) || []).length, 12);
+  assert.match(html, /细胞学说/);
+  assert.match(html, /生命活动离不开细胞/);
+  assert.match(html, /生命系统的结构层次/);
+});

@@ -145,19 +145,20 @@ function renderStudy(state, lesson) {
 }
 
 function renderRecite(state, lesson) {
-  const node = lesson.nodes[Math.min(state.reciteIndex, lesson.nodes.length - 1)];
-  const progress = ((state.reciteIndex + (state.answerRevealed ? 0.5 : 0)) / lesson.nodes.length) * 100;
+  const items = lesson.studyItems;
+  const item = items[Math.min(state.reciteIndex, items.length - 1)];
+  const progress = ((state.reciteIndex + (state.answerRevealed ? 0.5 : 0)) / items.length) * 100;
 
   return `<section class="page lesson-reader lesson-recite" style="--chapter:${lesson.chapter.color}">
     ${lessonHeader(lesson, 'CHUNKED RECITATION')}
     ${learningPath(2)}
-    <div class="recall-progress"><span>逐点背诵</span><div><i style="--width:${progress}%"></i></div><b>${state.reciteIndex + 1} / ${lesson.nodes.length}</b></div>
+    <div class="recall-progress"><span>逐点背诵</span><div><i style="--width:${progress}%"></i></div><b>${state.reciteIndex + 1} / ${items.length}</b></div>
     <article class="recall-stage">
       <div class="recall-stage__number">${String(state.reciteIndex + 1).padStart(2, '0')}</div>
-      <small>${esc(node.kind)} · 先背，再揭晓核对</small>
-      <h1>${esc(node.label)}</h1>
-      <div class="recall-cue"><span>提示只给一句</span><b>${esc(node.memoryCue)}</b></div>
-      ${state.answerRevealed ? `<div class="recall-answer" data-recall-answer><small>核对准确表述</small><p>${esc(node.summary)}</p><div>${node.tags.map((tag) => `<span># ${esc(tag)}</span>`).join('')}</div></div>` : '<div class="recall-cover"><span>？</span><p>先合上笔记，用自己的话说一遍。</p></div>'}
+      <small>${esc(item.moduleTitle || item.kind)} · 先背，再揭晓核对</small>
+      <span class="recall-topic">${esc(item.label)}</span><h1>${esc(item.prompt)}</h1>
+      <div class="recall-cue"><span>提示只给一句</span><b>${esc(item.memoryCue)}</b></div>
+      ${state.answerRevealed ? `<div class="recall-answer" data-recall-answer><small>核对准确表述</small><p>${esc(item.summary)}</p><div>${item.tags.map((tag) => `<span># ${esc(tag)}</span>`).join('')}</div>${item.trap ? `<aside class="recall-trap"><small>核对易错边界</small><p>${esc(item.trap)}</p></aside>` : ''}</div>` : '<div class="recall-cover"><span>？</span><p>先合上笔记，用自己的话说一遍。</p></div>'}
       <div class="recall-actions">
         ${state.answerRevealed ? `<button class="button button--ghost" data-action="mark-recall" data-mark="hard">还不熟，再见一次</button><button class="button button--primary" data-action="mark-recall" data-mark="known"><span>已经记住</span><b>→</b></button>` : '<button class="button button--primary" data-action="reveal-answer"><span>揭晓核对</span><b>↓</b></button>'}
       </div>
@@ -166,13 +167,16 @@ function renderRecite(state, lesson) {
 }
 
 function renderRetell(state, lesson) {
+  const outline = lesson.detail
+    ? `<div class="retell-modules">${lesson.detail.modules.map((module, moduleIndex) => `<section data-retell-module><header><span>${module.number}</span><h3>${esc(module.title)}</h3><small>${esc(module.question)}</small></header><div>${module.points.map((point, pointIndex) => `<p data-retell-keyword><i>${moduleIndex + 1}.${pointIndex + 1}</i><b>${esc(point.label)}</b><span>${esc(point.memoryCue)}</span></p>`).join('')}</div></section>`).join('')}</div>`
+    : `<div class="retell-chain">${lesson.nodes.map((node, index) => `<div><small>${String(index + 1).padStart(2, '0')}</small><b>${esc(node.label)}</b></div>${lesson.relations[index] ? `<span>${esc(lesson.relations[index].relation)} ↓</span>` : ''}`).join('')}</div>`;
   return `<section class="page lesson-reader" style="--chapter:${lesson.chapter.color}">
     ${lessonHeader(lesson, 'WHOLE LESSON RETELL')}
     ${learningPath(2)}
     <article class="lesson-retell">
       <span>60 SECOND RETELL</span><h1>整节串讲</h1><p>现在撤掉解释，只保留框架支点。沿着关系词，把本节知识完整讲一遍。</p>
-      <div class="retell-chain">${lesson.nodes.map((node, index) => `<div><small>${String(index + 1).padStart(2, '0')}</small><b>${esc(node.label)}</b></div>${lesson.relations[index] ? `<span>${esc(lesson.relations[index].relation)} ↓</span>` : ''}`).join('')}</div>
-      <div class="retell-question"><small>最后回到核心问题</small><b>${esc(lesson.chapter.question)}</b></div>
+      ${outline}
+      <div class="retell-question"><small>最后回到核心问题</small><b>${esc(lesson.detail?.coreQuestion || lesson.chapter.question)}</b></div>
       <button class="button button--primary" data-action="finish-lesson"><span>完成本节背诵</span><b>→</b></button>
     </article>
   </section>`;

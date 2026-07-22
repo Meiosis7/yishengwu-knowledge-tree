@@ -70,9 +70,9 @@ export function createApp(root, storage = globalThis.localStorage) {
     if (action === 'reveal-answer') setState({ answerRevealed: true });
     if (action === 'mark-recall' && state.answerRevealed) {
       const lesson = getLesson(state.selectedSectionId);
-      const node = lesson.nodes[state.reciteIndex];
-      const recallMarks = { ...state.recallMarks, [node.id]: target.dataset.mark };
-      const isLast = state.reciteIndex >= lesson.nodes.length - 1;
+      const item = lesson.studyItems[state.reciteIndex];
+      const recallMarks = { ...state.recallMarks, [item.id]: target.dataset.mark };
+      const isLast = state.reciteIndex >= lesson.studyItems.length - 1;
       setState({
         recallMarks,
         lessonPhase: isLast ? 'retell' : 'recite',
