@@ -100,3 +100,10 @@ test('complete framework shows the final product and preserves both next paths',
   assert.match(html, /继续搭建第一章框架/);
   assert.match(html, /进入记忆检查/);
 });
+
+test('every lesson framework phase can return to the activity menu', () => {
+  for (const lessonFrameworkPhase of ['overview', 'classify', 'connect', 'retell', 'locate', 'complete']) {
+    const html = renderLessonFrameworkView({ ...state, lessonFrameworkPhase });
+    assert.match(html, /data-action="open-lesson-menu"/, `missing menu action in ${lessonFrameworkPhase}`);
+  }
+});

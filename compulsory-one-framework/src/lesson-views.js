@@ -57,6 +57,7 @@ function lessonHeader(lesson, label) {
     <button data-action="back-to-lessons">← 全部课程</button>
     <div class="lesson-breadcrumb"><span>${lesson.chapter.number}</span><b>${esc(lesson.chapter.title)}</b><i>·</i><em>${esc(lesson.section.title)}</em></div>
     <small>${label}</small>
+    ${lesson.detail ? '<button class="lesson-menu-trigger" data-action="open-lesson-menu">选择学习内容</button>' : ''}
   </header>`;
 }
 

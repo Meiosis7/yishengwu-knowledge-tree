@@ -20,7 +20,7 @@ function bridgeSteps(active = 1) {
 
 function bridgeHead(framework, label, title, copy) {
   return `<header class="bridge-head">
-    <button data-action="back-to-lesson-complete">← 回到本节</button>
+    <button data-action="open-lesson-menu">← 选择学习内容</button>
     <div><small>${esc(label)}</small><h1>${esc(title)}</h1><p>${esc(copy)}</p></div>
     <aside><small>本节核心问题</small><b>${esc(framework.coreQuestion)}</b></aside>
   </header>`;

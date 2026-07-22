@@ -75,3 +75,10 @@ test('first lesson retell is organized into three modules and twelve keywords', 
   assert.match(html, /生命活动离不开细胞/);
   assert.match(html, /生命系统的结构层次/);
 });
+
+test('every first lesson learning screen can return to the activity menu', () => {
+  for (const lessonPhase of ['study', 'recite', 'retell', 'complete']) {
+    const html = renderLearnView({ ...state, lessonPhase });
+    assert.match(html, /data-action="open-lesson-menu"/, `missing menu action in ${lessonPhase}`);
+  }
+});
