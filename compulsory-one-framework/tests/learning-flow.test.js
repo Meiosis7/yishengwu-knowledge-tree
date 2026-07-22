@@ -24,7 +24,7 @@ function fakeRoot() {
   };
 }
 
-test('app opens in the lesson catalog and enters knowledge organization before recall', () => {
+test('app opens in the lesson catalog and lets the first lesson choose knowledge before recall', () => {
   const root = fakeRoot();
   const app = createApp(root, fakeStorage());
 
@@ -34,6 +34,9 @@ test('app opens in the lesson catalog and enters knowledge organization before r
   root.click({ action: 'open-lesson', section: 'c1s1' });
   assert.equal(app.getState().selectedSectionId, 'c1s1');
   assert.equal(app.getState().lessonScreen, 'lesson');
+  assert.equal(app.getState().lessonPhase, 'menu');
+
+  root.click({ action: 'select-lesson-activity', activity: 'study' });
   assert.equal(app.getState().lessonPhase, 'study');
 
   root.click({ action: 'start-recite' });
@@ -42,6 +45,50 @@ test('app opens in the lesson catalog and enters knowledge organization before r
 
   root.click({ action: 'reveal-answer' });
   assert.equal(app.getState().answerRevealed, true);
+});
+
+test('first lesson can start recall from any selected knowledge point', () => {
+  const root = fakeRoot();
+  const app = createApp(root, fakeStorage());
+  root.click({ action: 'open-lesson', section: 'c1s1' });
+
+  root.click({ action: 'select-lesson-activity', activity: 'recite-point', reciteIndex: '6' });
+
+  assert.equal(app.getState().lessonPhase, 'recite');
+  assert.equal(app.getState().reciteIndex, 6);
+  assert.equal(app.getState().answerRevealed, false);
+});
+
+test('every first lesson framework activity opens directly without changing mastery', () => {
+  const root = fakeRoot();
+  const app = createApp(root, fakeStorage());
+  root.click({ action: 'open-lesson', section: 'c1s1' });
+  const masteryBefore = app.stats().overallMastery;
+
+  for (const [activity, phase] of [
+    ['framework-overview', 'overview'],
+    ['framework-classify', 'classify'],
+    ['framework-connect', 'connect'],
+    ['framework-locate', 'locate'],
+  ]) {
+    root.click({ action: 'select-lesson-activity', activity });
+    assert.equal(app.getState().view, 'lesson-framework');
+    assert.equal(app.getState().lessonFrameworkPhase, phase);
+    assert.equal(app.getState().lessonFrameworkIndex, 0);
+    assert.equal(app.getState().lessonFrameworkResult, null);
+    assert.equal(app.stats().overallMastery, masteryBefore);
+    root.click({ action: 'open-lesson-menu' });
+    assert.equal(app.getState().lessonPhase, 'menu');
+  }
+});
+
+test('lessons without a detailed console still open in study mode', () => {
+  const root = fakeRoot();
+  const app = createApp(root, fakeStorage());
+
+  root.click({ action: 'open-lesson', section: 'c1s2' });
+
+  assert.equal(app.getState().lessonPhase, 'study');
 });
 
 test('twelve honest recall marks lead to whole-lesson retell and completion', () => {

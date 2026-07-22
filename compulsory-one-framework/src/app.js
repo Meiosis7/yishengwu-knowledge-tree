@@ -57,6 +57,29 @@ export function createApp(root, storage = globalThis.localStorage) {
     startQueue(queue.length ? queue : buildTasks.filter((task) => task.chapterId === chapterId));
   }
 
+  function openLessonFrameworkPhase(phase = 'overview') {
+    const lessonFramework = getLessonFramework(state.selectedSectionId);
+    if (!lessonFramework) {
+      startChapterFramework(getLesson(state.selectedSectionId).chapter.id);
+      return;
+    }
+    const lessonFrameworkResponse = phase === 'connect'
+      ? { transitions: {} }
+      : phase === 'locate'
+        ? { moduleId: null, pointIds: [] }
+        : {};
+    setState({
+      view: 'lesson-framework',
+      lessonFramework,
+      lessonFrameworkPhase: phase,
+      lessonFrameworkIndex: 0,
+      lessonFrameworkResponse,
+      lessonFrameworkResult: null,
+      lessonFrameworkFocus: lessonFramework.modules[0].id,
+      activeTask: null,
+    });
+  }
+
   function persist(next) {
     progress = next;
     saveFrameworkProgress(storage, progress);
@@ -72,12 +95,36 @@ export function createApp(root, storage = globalThis.localStorage) {
       view: 'learn',
       selectedSectionId: target.dataset.section,
       lessonScreen: 'lesson',
-      lessonPhase: 'study',
+      lessonPhase: getLesson(target.dataset.section)?.detail ? 'menu' : 'study',
       reciteIndex: 0,
       answerRevealed: false,
       recallMarks: {},
     });
     if (action === 'back-to-lessons') setState({ view: 'learn', lessonScreen: 'catalog', lessonPhase: 'study', reciteIndex: 0, answerRevealed: false });
+    if (action === 'open-lesson-menu') setState({
+      view: 'learn',
+      lessonScreen: 'lesson',
+      lessonPhase: getLesson(state.selectedSectionId)?.detail ? 'menu' : 'study',
+      answerRevealed: false,
+      lessonFrameworkResult: null,
+    });
+    if (action === 'select-lesson-activity') {
+      const activity = target.dataset.activity;
+      const lesson = getLesson(state.selectedSectionId);
+      if (activity === 'study') setState({ view: 'learn', lessonScreen: 'lesson', lessonPhase: 'study', answerRevealed: false });
+      if (activity === 'recite') setState({ view: 'learn', lessonScreen: 'lesson', lessonPhase: 'recite', reciteIndex: 0, answerRevealed: false });
+      if (activity === 'recite-point') {
+        const reciteIndex = Number(target.dataset.reciteIndex);
+        if (Number.isInteger(reciteIndex) && reciteIndex >= 0 && reciteIndex < lesson.studyItems.length) {
+          setState({ view: 'learn', lessonScreen: 'lesson', lessonPhase: 'recite', reciteIndex, answerRevealed: false });
+        }
+      }
+      if (activity === 'lesson-retell') setState({ view: 'learn', lessonScreen: 'lesson', lessonPhase: 'retell', answerRevealed: false });
+      if (activity === 'framework-overview') openLessonFrameworkPhase('overview');
+      if (activity === 'framework-classify') openLessonFrameworkPhase('classify');
+      if (activity === 'framework-connect') openLessonFrameworkPhase('connect');
+      if (activity === 'framework-locate') openLessonFrameworkPhase('locate');
+    }
     if (action === 'start-recite') setState({ lessonPhase: 'recite', reciteIndex: 0, answerRevealed: false, recallMarks: {} });
     if (action === 'reveal-answer') setState({ answerRevealed: true });
     if (action === 'mark-recall' && state.answerRevealed) {
@@ -94,23 +141,7 @@ export function createApp(root, storage = globalThis.localStorage) {
     }
     if (action === 'start-retell') setState({ lessonPhase: 'retell', answerRevealed: false });
     if (action === 'finish-lesson') setState({ lessonPhase: 'complete', answerRevealed: false });
-    if (action === 'start-lesson-framework') {
-      const lessonFramework = getLessonFramework(state.selectedSectionId);
-      if (lessonFramework) {
-        setState({
-          view: 'lesson-framework',
-          lessonFramework,
-          lessonFrameworkPhase: 'overview',
-          lessonFrameworkIndex: 0,
-          lessonFrameworkResponse: {},
-          lessonFrameworkResult: null,
-          lessonFrameworkFocus: lessonFramework.modules[0].id,
-          activeTask: null,
-        });
-      } else {
-        startChapterFramework(getLesson(state.selectedSectionId).chapter.id);
-      }
-    }
+    if (action === 'start-lesson-framework') openLessonFrameworkPhase('overview');
     if (action === 'back-to-lesson-complete') setState({ view: 'learn', lessonScreen: 'lesson', lessonPhase: 'complete' });
     if (action === 'focus-framework-module') setState({ lessonFrameworkFocus: target.dataset.module });
     if (action === 'focus-framework-point') setState({ lessonFrameworkFocus: target.dataset.point });
