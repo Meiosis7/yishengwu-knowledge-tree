@@ -59,6 +59,22 @@ test('lesson framework bridge has dedicated visual hierarchy for every learning 
   }
 });
 
+test('first lesson console has a dedicated free-choice visual system', () => {
+  for (const selector of [
+    '.lesson-console',
+    '.lesson-console__head',
+    '.console-principle',
+    '.console-route',
+    '.console-route__group',
+    '.console-activity',
+    '.console-recall-picker',
+    '.console-recall-module',
+    '.lesson-menu-trigger',
+  ]) {
+    assert.match(styles, new RegExp(`\\${selector}\\s*\\{`), `missing ${selector}`);
+  }
+});
+
 test('mobile learning layout removes fixed multi-column constraints', () => {
   const mobile = styles.slice(styles.indexOf('@media (max-width: 760px)'));
 
@@ -73,4 +89,7 @@ test('mobile learning layout removes fixed multi-column constraints', () => {
   assert.match(mobile, /\.framework-classify\s*\{[^}]*grid-template-columns\s*:\s*1fr/s);
   assert.match(mobile, /\.framework-task-context\s*\{[^}]*grid-template-columns\s*:\s*1fr/s);
   assert.match(mobile, /\.locate-point-grid\s*\{[^}]*grid-template-columns\s*:\s*1fr\s+1fr/s);
+  assert.match(mobile, /\.console-route\s*\{[^}]*grid-template-columns\s*:\s*1fr/s);
+  assert.match(mobile, /\.console-activity\s*\{[^}]*grid-template-columns\s*:\s*1fr/s);
+  assert.match(mobile, /\.console-recall-picker\s*\{[^}]*grid-template-columns\s*:\s*1fr/s);
 });
