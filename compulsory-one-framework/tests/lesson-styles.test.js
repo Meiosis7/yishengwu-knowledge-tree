@@ -36,6 +36,29 @@ test('the complete first lesson has distinct visual layers for learning and reca
   }
 });
 
+test('lesson framework bridge has dedicated visual hierarchy for every learning phase', () => {
+  for (const selector of [
+    '.bridge-head',
+    '.bridge-steps',
+    '.bridge-explainer',
+    '.framework-bridge',
+    '.bridge-source',
+    '.bridge-modules',
+    '.bridge-conclusion',
+    '.bridge-transition',
+    '.framework-task-context',
+    '.bridge-mini-map',
+    '.framework-classify',
+    '.framework-connect',
+    '.framework-retell',
+    '.framework-locate',
+    '.framework-explanation',
+    '.bridge-complete-note',
+  ]) {
+    assert.match(styles, new RegExp(`\\${selector}\\s*\\{`), `missing ${selector}`);
+  }
+});
+
 test('mobile learning layout removes fixed multi-column constraints', () => {
   const mobile = styles.slice(styles.indexOf('@media (max-width: 760px)'));
 
@@ -46,4 +69,8 @@ test('mobile learning layout removes fixed multi-column constraints', () => {
   assert.match(mobile, /\.deep-point-grid\s*\{[^}]*grid-template-columns\s*:\s*1fr/s);
   assert.match(mobile, /\.life-evidence\s*>\s*div\s*\{[^}]*grid-template-columns\s*:\s*1fr/s);
   assert.match(mobile, /\.level-comparison\s*\{[^}]*overflow-x\s*:\s*auto/s);
+  assert.match(mobile, /\.framework-bridge\s*\{[^}]*grid-template-columns\s*:\s*1fr/s);
+  assert.match(mobile, /\.framework-classify\s*\{[^}]*grid-template-columns\s*:\s*1fr/s);
+  assert.match(mobile, /\.framework-task-context\s*\{[^}]*grid-template-columns\s*:\s*1fr/s);
+  assert.match(mobile, /\.locate-point-grid\s*\{[^}]*grid-template-columns\s*:\s*1fr\s+1fr/s);
 });
