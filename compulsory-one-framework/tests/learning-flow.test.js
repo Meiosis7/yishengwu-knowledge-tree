@@ -76,3 +76,81 @@ test('lesson completion starts chapter-specific framework checks without claimin
   assert.ok(app.getState().dailyTasks.every((task) => task.chapterId === 'c2'));
   assert.equal(app.stats().overallMastery, masteryBefore);
 });
+
+test('first lesson enters its own framework before chapter tasks', () => {
+  const root = fakeRoot();
+  const app = createApp(root, fakeStorage());
+  root.click({ action: 'open-lesson', section: 'c1s1' });
+  root.click({ action: 'finish-lesson' });
+  root.click({ action: 'start-lesson-framework' });
+
+  assert.equal(app.getState().view, 'lesson-framework');
+  assert.equal(app.getState().lessonFrameworkPhase, 'overview');
+  assert.equal(app.getState().lessonFramework.modules.length, 3);
+  assert.equal(app.getState().activeTask, null);
+});
+
+test('section framework advances from twelve mappings to connection without changing mastery', () => {
+  const root = fakeRoot();
+  const app = createApp(root, fakeStorage());
+  const masteryBefore = app.stats().overallMastery;
+  root.click({ action: 'open-lesson', section: 'c1s1' });
+  root.click({ action: 'start-lesson-framework' });
+  root.click({ action: 'start-framework-classify' });
+
+  assert.equal(app.getState().lessonFrameworkPhase, 'classify');
+  for (let index = 0; index < 12; index += 1) {
+    const item = app.getState().lessonFramework.classifyItems[index];
+    root.click({ action: 'choose-framework-module', value: item.moduleId });
+    root.click({ action: 'submit-framework-classify' });
+    assert.equal(app.getState().lessonFrameworkResult.passed, true);
+    root.click({ action: 'next-framework-classify' });
+  }
+
+  assert.equal(app.getState().lessonFrameworkPhase, 'connect');
+  assert.equal(app.getState().lessonFrameworkIndex, 0);
+  assert.equal(app.stats().overallMastery, masteryBefore);
+});
+
+test('connection, retell and three locations finish the section framework', () => {
+  const root = fakeRoot();
+  const app = createApp(root, fakeStorage());
+  root.click({ action: 'open-lesson', section: 'c1s1' });
+  root.click({ action: 'start-lesson-framework' });
+
+  root.click({ action: 'start-framework-connect' });
+  for (const transition of app.getState().lessonFramework.transitions) {
+    root.click({ action: 'choose-framework-transition', transition: transition.id, value: transition.moduleId });
+  }
+  root.click({ action: 'submit-framework-connect' });
+  assert.equal(app.getState().lessonFrameworkResult.passed, true);
+  root.click({ action: 'start-framework-retell' });
+  assert.equal(app.getState().lessonFrameworkPhase, 'retell');
+  root.click({ action: 'finish-framework-retell' });
+  assert.equal(app.getState().lessonFrameworkPhase, 'locate');
+
+  for (let index = 0; index < 3; index += 1) {
+    const scenario = app.getState().lessonFramework.locateScenarios[index];
+    root.click({ action: 'choose-locate-module', value: scenario.moduleId });
+    for (const pointId of scenario.pointIds) root.click({ action: 'toggle-locate-point', point: pointId });
+    root.click({ action: 'submit-framework-locate' });
+    assert.equal(app.getState().lessonFrameworkResult.passed, true);
+    root.click({ action: 'next-framework-locate' });
+  }
+
+  assert.equal(app.getState().lessonFrameworkPhase, 'complete');
+});
+
+test('a wrong framework connection can be retried', () => {
+  const root = fakeRoot();
+  const app = createApp(root, fakeStorage());
+  root.click({ action: 'open-lesson', section: 'c1s1' });
+  root.click({ action: 'start-lesson-framework' });
+  root.click({ action: 'start-framework-connect' });
+  root.click({ action: 'submit-framework-connect' });
+
+  assert.equal(app.getState().lessonFrameworkResult.passed, false);
+  root.click({ action: 'retry-framework-connect' });
+  assert.equal(app.getState().lessonFrameworkResult, null);
+  assert.deepEqual(app.getState().lessonFrameworkResponse, { transitions: {} });
+});

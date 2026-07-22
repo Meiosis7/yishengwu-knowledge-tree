@@ -9,6 +9,7 @@ import {
 } from './progress.js';
 import { applyTaskResult, buildDailyTasks, gradeTask } from './task-engine.js';
 import { getLesson } from './lesson-model.js';
+import { getLessonFramework } from './lesson-framework-model.js';
 import { renderFrameworkApp } from './views.js';
 
 export function createApp(root, storage = globalThis.localStorage) {
@@ -22,6 +23,12 @@ export function createApp(root, storage = globalThis.localStorage) {
     reciteIndex: 0,
     answerRevealed: false,
     recallMarks: {},
+    lessonFramework: null,
+    lessonFrameworkPhase: 'overview',
+    lessonFrameworkIndex: 0,
+    lessonFrameworkResponse: {},
+    lessonFrameworkResult: null,
+    lessonFrameworkFocus: null,
     mapMode: 'skeleton',
     progress,
     dailyTasks: buildDailyTasks(buildTasks, progress, { limit: 6 }),
@@ -43,6 +50,11 @@ export function createApp(root, storage = globalThis.localStorage) {
   function startQueue(tasks = state.dailyTasks) {
     const queue = tasks.length ? tasks : buildDailyTasks(buildTasks, progress, { limit: 6 });
     setState({ view: 'build', dailyTasks: queue, activeTask: queue[0] || buildTasks[0], response: {}, result: null });
+  }
+
+  function startChapterFramework(chapterId) {
+    const queue = buildDailyTasks(buildTasks, progress, { chapterId, limit: 4 });
+    startQueue(queue.length ? queue : buildTasks.filter((task) => task.chapterId === chapterId));
   }
 
   function persist(next) {
@@ -83,10 +95,79 @@ export function createApp(root, storage = globalThis.localStorage) {
     if (action === 'start-retell') setState({ lessonPhase: 'retell', answerRevealed: false });
     if (action === 'finish-lesson') setState({ lessonPhase: 'complete', answerRevealed: false });
     if (action === 'start-lesson-framework') {
-      const chapterId = getLesson(state.selectedSectionId).chapter.id;
-      const queue = buildDailyTasks(buildTasks, progress, { chapterId, limit: 4 });
-      startQueue(queue.length ? queue : buildTasks.filter((task) => task.chapterId === chapterId));
+      const lessonFramework = getLessonFramework(state.selectedSectionId);
+      if (lessonFramework) {
+        setState({
+          view: 'lesson-framework',
+          lessonFramework,
+          lessonFrameworkPhase: 'overview',
+          lessonFrameworkIndex: 0,
+          lessonFrameworkResponse: {},
+          lessonFrameworkResult: null,
+          lessonFrameworkFocus: lessonFramework.modules[0].id,
+          activeTask: null,
+        });
+      } else {
+        startChapterFramework(getLesson(state.selectedSectionId).chapter.id);
+      }
     }
+    if (action === 'back-to-lesson-complete') setState({ view: 'learn', lessonScreen: 'lesson', lessonPhase: 'complete' });
+    if (action === 'focus-framework-module') setState({ lessonFrameworkFocus: target.dataset.module });
+    if (action === 'focus-framework-point') setState({ lessonFrameworkFocus: target.dataset.point });
+    if (action === 'start-framework-classify') setState({ lessonFrameworkPhase: 'classify', lessonFrameworkIndex: 0, lessonFrameworkResponse: {}, lessonFrameworkResult: null });
+    if (action === 'choose-framework-module' && !state.lessonFrameworkResult) setState({ lessonFrameworkResponse: { moduleId: target.dataset.value } });
+    if (action === 'submit-framework-classify' && state.lessonFrameworkResponse.moduleId) {
+      const item = state.lessonFramework.classifyItems[state.lessonFrameworkIndex];
+      setState({ lessonFrameworkResult: { passed: state.lessonFrameworkResponse.moduleId === item.moduleId, correctModuleId: item.moduleId, explanation: item.support } });
+    }
+    if (action === 'next-framework-classify' && state.lessonFrameworkResult) {
+      const isLast = state.lessonFrameworkIndex >= state.lessonFramework.classifyItems.length - 1;
+      setState({
+        lessonFrameworkPhase: isLast ? 'connect' : 'classify',
+        lessonFrameworkIndex: isLast ? 0 : state.lessonFrameworkIndex + 1,
+        lessonFrameworkResponse: isLast ? { transitions: {} } : {},
+        lessonFrameworkResult: null,
+      });
+    }
+    if (action === 'start-framework-connect') setState({ lessonFrameworkPhase: 'connect', lessonFrameworkIndex: 0, lessonFrameworkResponse: { transitions: {} }, lessonFrameworkResult: null });
+    if (action === 'choose-framework-transition' && !state.lessonFrameworkResult) setState({
+      lessonFrameworkResponse: {
+        transitions: { ...(state.lessonFrameworkResponse.transitions || {}), [target.dataset.transition]: target.dataset.value },
+      },
+    });
+    if (action === 'submit-framework-connect') {
+      const transitions = state.lessonFrameworkResponse.transitions || {};
+      const passed = state.lessonFramework.transitions.every((transition) => transitions[transition.id] === transition.moduleId);
+      setState({ lessonFrameworkResult: { passed } });
+    }
+    if (action === 'retry-framework-connect') setState({ lessonFrameworkResponse: { transitions: {} }, lessonFrameworkResult: null });
+    if (action === 'start-framework-retell') setState({ lessonFrameworkPhase: 'retell', lessonFrameworkIndex: 0, lessonFrameworkResponse: {}, lessonFrameworkResult: null });
+    if (action === 'finish-framework-retell') setState({ lessonFrameworkPhase: 'locate', lessonFrameworkIndex: 0, lessonFrameworkResponse: { moduleId: null, pointIds: [] }, lessonFrameworkResult: null });
+    if (action === 'choose-locate-module' && !state.lessonFrameworkResult) setState({ lessonFrameworkResponse: { ...state.lessonFrameworkResponse, moduleId: target.dataset.value } });
+    if (action === 'toggle-locate-point' && !state.lessonFrameworkResult) {
+      const selected = new Set(state.lessonFrameworkResponse.pointIds || []);
+      if (selected.has(target.dataset.point)) selected.delete(target.dataset.point);
+      else selected.add(target.dataset.point);
+      setState({ lessonFrameworkResponse: { ...state.lessonFrameworkResponse, pointIds: [...selected] } });
+    }
+    if (action === 'submit-framework-locate' && state.lessonFrameworkResponse.moduleId) {
+      const scenario = state.lessonFramework.locateScenarios[state.lessonFrameworkIndex];
+      const selected = new Set(state.lessonFrameworkResponse.pointIds || []);
+      const passed = state.lessonFrameworkResponse.moduleId === scenario.moduleId
+        && selected.size === scenario.pointIds.length
+        && scenario.pointIds.every((pointId) => selected.has(pointId));
+      setState({ lessonFrameworkResult: { passed, correctModuleId: scenario.moduleId, correctPointIds: scenario.pointIds } });
+    }
+    if (action === 'next-framework-locate' && state.lessonFrameworkResult) {
+      const isLast = state.lessonFrameworkIndex >= state.lessonFramework.locateScenarios.length - 1;
+      setState({
+        lessonFrameworkPhase: isLast ? 'complete' : 'locate',
+        lessonFrameworkIndex: isLast ? state.lessonFrameworkIndex : state.lessonFrameworkIndex + 1,
+        lessonFrameworkResponse: { moduleId: null, pointIds: [] },
+        lessonFrameworkResult: null,
+      });
+    }
+    if (action === 'start-chapter-framework') startChapterFramework(getLesson(state.selectedSectionId).chapter.id);
     if (action === 'start-daily') startQueue();
     if (action === 'open-map' || action === 'select-map-chapter') setState({ view: 'map', selectedChapterId: target.dataset.chapter });
     if (action === 'map-mode') setState({ mapMode: target.dataset.mode });
