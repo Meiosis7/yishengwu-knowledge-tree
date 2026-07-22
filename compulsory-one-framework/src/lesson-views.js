@@ -1,4 +1,5 @@
 import { getLesson, lessonCatalog } from './lesson-model.js';
+import { renderLessonMenu } from './lesson-menu-view.js';
 
 const esc = (value = '') => String(value)
   .replaceAll('&', '&amp;')
@@ -200,6 +201,7 @@ export function renderLearnView(state) {
   if (state.lessonScreen === 'catalog') return renderCatalog(state);
 
   const lesson = getLesson(state.selectedSectionId) || getLesson('c1s1');
+  if (state.lessonPhase === 'menu' && lesson.detail) return renderLessonMenu(state, lesson);
   if (state.lessonPhase === 'recite') return renderRecite(state, lesson);
   if (state.lessonPhase === 'retell') return renderRetell(state, lesson);
   if (state.lessonPhase === 'complete') return renderComplete(state, lesson);
