@@ -18,6 +18,17 @@ test('lesson exposes four knowledge points and three logical relationships', () 
   assert.equal(getFirstLesson().section.id, 'c1s1');
 });
 
+test('enriched first lesson exposes twelve study items without changing generic nodes', () => {
+  const first = getLesson('c1s1');
+  const second = getLesson('c1s2');
+
+  assert.equal(first.nodes.length, 4);
+  assert.equal(first.studyItems.length, 12);
+  assert.equal(first.detail.modules.length, 3);
+  assert.equal(second.studyItems.length, 4);
+  assert.equal(second.detail, null);
+});
+
 test('lesson sequence advances through the curriculum and wraps after the last lesson', () => {
   assert.equal(getNextLessonId('c1s1'), 'c1s2');
   assert.equal(getNextLessonId('c6s3'), 'c1s1');

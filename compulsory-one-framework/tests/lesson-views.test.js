@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { renderLearnView } from '../src/lesson-views.js';
 
 const base = {
-  selectedSectionId: 'c1s1',
+  selectedSectionId: 'c1s2',
   lessonScreen: 'catalog',
   lessonPhase: 'study',
   reciteIndex: 0,
@@ -45,14 +45,14 @@ test('recitation hides the explanation until the student reveals it', () => {
   assert.match(hidden, /先背，再揭晓核对/);
   assert.match(hidden, /class="recall-stage/);
   assert.match(revealed, /data-recall-answer/);
-  assert.match(revealed, /生命活动的承担者/);
+  assert.match(revealed, /规范制片、调光和换镜/);
 });
 
 test('whole lesson retell keeps only the framework cues and offers completion', () => {
   const html = renderLearnView({ ...base, lessonScreen: 'lesson', lessonPhase: 'retell' });
 
   assert.match(html, /整节串讲/);
-  assert.match(html, /生命活动离不开细胞/);
+  assert.match(html, /显微观察/);
   assert.match(html, /完成本节背诵/);
   assert.match(html, /class="lesson-retell/);
 });

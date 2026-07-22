@@ -59,6 +59,64 @@ function lessonHeader(lesson, label) {
   </header>`;
 }
 
+function detailedModuleVisual(detail, module) {
+  if (module.id === 'cell-theory') {
+    return `<div class="science-timeline" aria-label="细胞学说建立时间线">
+      <header><small>FROM OBSERVATION TO THEORY</small><h3>一条理论，不是一天建立的</h3></header>
+      <div>${detail.timeline.map((item, index) => `<article>
+        <span>${String(index + 1).padStart(2, '0')}</span><small>${esc(item.period)}</small><h4>${esc(item.people)}</h4><p>${esc(item.discovery)}</p><b>${esc(item.role)}</b>
+      </article>`).join('')}</div>
+    </div>`;
+  }
+
+  if (module.id === 'cell-dependence') {
+    return `<div class="life-evidence" aria-label="生命活动离不开细胞的证据链">
+      <header><small>THREE KINDS OF EVIDENCE</small><h3>三类对象，指向同一个结论</h3></header>
+      <div>${detail.lifeEvidence.map((item) => `<article><span>${esc(item.subject)}</span><h4>${esc(item.example)}</h4><p>${esc(item.fact)}</p><b>所以：${esc(item.conclusion)}</b></article>`).join('')}</div>
+    </div>`;
+  }
+
+  return `<div class="level-comparison" aria-label="不同生物的生命系统层次比较">
+    <header><small>COMPARE THE LEVELS</small><h3>同一套层次，不同生物并不全部拥有</h3></header>
+    <div class="level-comparison__table">
+      <div class="level-comparison__row level-comparison__row--head"><span>实例</span><span>生物类型</span><span>具有的结构层次</span><span>关键区别</span></div>
+      ${detail.levelComparison.map((item) => `<div class="level-comparison__row"><b>${esc(item.organism)}</b><span>${esc(item.kind)}</span><p>${item.levels.map((level) => `<i>${esc(level)}</i>`).join('<em>→</em>')}</p><strong>${esc(item.note)}</strong></div>`).join('')}
+    </div>
+  </div>`;
+}
+
+function renderDetailedStudy(state, lesson) {
+  const detail = lesson.detail;
+  return `<section class="page lesson-reader detailed-lesson" style="--chapter:${lesson.chapter.color}">
+    ${lessonHeader(lesson, 'DEEP LESSON · 12 POINTS')}
+    <section class="lesson-thesis">
+      <div class="lesson-thesis__lead"><small>第一章 · 第一节</small><h1>${esc(detail.title)}</h1><p>${esc(detail.coreQuestion)}</p></div>
+      <div class="lesson-thesis__goals"><span>本节只解决三个问题</span><ol>${detail.objectives.map((goal, index) => `<li><b>${String(index + 1).padStart(2, '0')}</b><p>${esc(goal)}</p></li>`).join('')}</ol></div>
+      <div class="lesson-reasoning"><small>整课推理链</small>${detail.reasoning.map((step, index) => `<span>${esc(step)}</span>${index < detail.reasoning.length - 1 ? '<i>→</i>' : ''}`).join('')}</div>
+    </section>
+    <div class="study-rule"><b>先看主线，再逐点读懂；每个模块最后都有一段可以直接背诵的标准表述。</b><span>3 个模块 · 12 个知识点</span></div>
+    <div class="deep-modules">
+      ${detail.modules.map((module) => `<section class="deep-module" data-deep-module id="module-${module.id}">
+        <header class="deep-module__head"><span>${module.number}</span><div><small>核心问题</small><h2>${esc(module.title)}</h2><p>${esc(module.question)}</p></div></header>
+        <aside class="module-conclusion"><small>先记住结论</small><b>${esc(module.conclusion)}</b></aside>
+        <div class="deep-point-grid">${module.points.map((point, index) => `<article class="deep-point" data-deep-point>
+          <div class="deep-point__top"><span>${module.number}.${index + 1}</span><small>${point.tags.map((tag) => esc(tag)).join(' · ')}</small></div>
+          <h3>${esc(point.label)}</h3><div class="deep-question">${esc(point.prompt)}</div><p>${esc(point.summary)}</p>
+          <div class="memory-anchor"><small>记忆抓手</small><b>${esc(point.memoryCue)}</b></div>
+          <aside><small>易错边界</small><span>${esc(point.trap)}</span></aside>
+        </article>`).join('')}</div>
+        ${detailedModuleVisual(detail, module)}
+        <div class="module-bottom">
+          <article class="recitation-script"><small>STANDARD RECITATION · 标准背诵稿</small><p>${esc(module.recitation)}</p></article>
+          <aside class="trap-list"><small>本模块三个必防错误</small><ul>${module.traps.map((trap) => `<li data-module-trap>${esc(trap)}</li>`).join('')}</ul></aside>
+        </div>
+      </section>`).join('')}
+    </div>
+    <section class="lesson-checklist"><div><small>12-POINT CHECKLIST</small><h2>学完这一节，你应该能说出这十二点</h2></div><ol>${lesson.studyItems.map((item, index) => `<li><span>${String(index + 1).padStart(2, '0')}</span><b>${esc(item.label)}</b><small>${esc(item.moduleTitle)}</small></li>`).join('')}</ol></section>
+    <div class="lesson-actions"><button class="button button--ghost" data-action="back-to-lessons">换一节课</button><button class="button button--primary" data-action="start-recite"><span>开始背诵12个知识点</span><b>→</b></button></div>
+  </section>`;
+}
+
 function renderStudy(state, lesson) {
   const relationByFrom = new Map(lesson.relations.map((relation) => [relation.from, relation]));
 
@@ -141,5 +199,6 @@ export function renderLearnView(state) {
   if (state.lessonPhase === 'recite') return renderRecite(state, lesson);
   if (state.lessonPhase === 'retell') return renderRetell(state, lesson);
   if (state.lessonPhase === 'complete') return renderComplete(state, lesson);
+  if (lesson.detail) return renderDetailedStudy(state, lesson);
   return renderStudy(state, lesson);
 }
