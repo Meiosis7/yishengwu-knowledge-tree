@@ -9,6 +9,7 @@ import {
 } from './framework-data.js';
 import { frameworkStats } from './framework-stats.js';
 import { renderLearnView } from './lesson-views.js';
+import { renderLessonFrameworkView } from './lesson-framework-views.js';
 
 const icons = {
   learn: '<path d="M4 5.5A3.5 3.5 0 0 1 7.5 2H12v17H7.5A3.5 3.5 0 0 0 4 22zM20 5.5A3.5 3.5 0 0 0 16.5 2H12v17h4.5A3.5 3.5 0 0 1 20 22z"/>',
@@ -213,7 +214,7 @@ function mineView(state) {
 }
 
 export function renderFrameworkApp(state) {
-  const pages = { learn: renderLearnView, overview, map: mapView, build: buildView, mine: mineView };
+  const pages = { learn: renderLearnView, 'lesson-framework': renderLessonFrameworkView, overview, map: mapView, build: buildView, mine: mineView };
   const render = pages[state.view] || renderLearnView;
   return shell(state, render(state));
 }
