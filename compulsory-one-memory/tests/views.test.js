@@ -52,6 +52,15 @@ test('memory navigation uses the four global learning tabs', () => {
   assert.match(html, /href="\.\.\/compulsory-one-framework\/\?view=mine"[^>]*>[\s\S]*?我的/);
 });
 
+test('recitation remains the current global tab throughout the memory tool', () => {
+  for (const view of ['today', 'chapters', 'review', 'library', 'profile']) {
+    const html = renderApp(state({ view, session: view === 'review' ? [cards[0]] : [] }));
+    const desktopNavigation = html.match(/<nav aria-label="主导航">([\s\S]*?)<\/nav>/)[1];
+
+    assert.match(desktopNavigation, /class="nav-item is-active"[^>]*data-view="today"[^>]*aria-current="page"/);
+  }
+});
+
 test('chapters view renders all nineteen curriculum sections', () => {
   const html = renderApp(state({ view: 'chapters' }));
   assert.equal((html.match(/data-section-id=/g) || []).length, 19);

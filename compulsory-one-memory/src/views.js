@@ -34,6 +34,7 @@ function icon(name) {
 }
 
 function nav(view) {
+  const recitationViews = new Set(['today', 'chapters', 'review', 'library', 'profile']);
   const items = [
     ['knowledge', '学知识', 'chapters', '../compulsory-one-framework/'],
     ['today', '背诵', 'today'],
@@ -44,7 +45,7 @@ function nav(view) {
     <a class="nav-item" href="${href}">
       ${icon(glyph)}<span>${label}</span>
     </a>` : `
-    <button class="nav-item ${view === id ? 'is-active' : ''}" data-view="${id}" aria-current="${view === id ? 'page' : 'false'}">
+    <button class="nav-item ${id === 'today' && recitationViews.has(view) ? 'is-active' : ''}" data-view="${id}" aria-current="${id === 'today' && recitationViews.has(view) ? 'page' : 'false'}">
       ${icon(glyph)}<span>${label}</span>
     </button>`).join('');
 }
