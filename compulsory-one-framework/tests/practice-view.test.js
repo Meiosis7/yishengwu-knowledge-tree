@@ -52,6 +52,8 @@ test('completed practice renders a useful session summary', () => {
 
   assert.match(html, /本轮完成/);
   assert.match(html, /4 \/ 6/);
+  assert.match(html, new RegExp(practiceQuestions[4].knowledgePoints[0]));
+  assert.match(html, /data-action="review-practice-section" data-section="c5s2"/);
   assert.match(html, /data-action="restart-practice"/);
   assert.match(html, /data-action="go" data-view="learn"/);
 });

@@ -31,7 +31,7 @@ export const practiceQuestions = [
   },
   {
     id: 'practice-c3', chapterId: 'c3', sectionId: 'c3s2', chapterTitle: '细胞的基本结构', sectionTitle: '细胞器之间的分工合作',
-    stem: '分泌蛋白合成并运出细胞时，直接参与加工和运输的结构顺序是（　）',
+    stem: '参与分泌蛋白合成、加工和运输的结构顺序是（　）',
     options: [
       { id: 'A', label: '核糖体 → 内质网 → 高尔基体 → 细胞膜' },
       { id: 'B', label: '核糖体 → 高尔基体 → 内质网 → 细胞膜' },

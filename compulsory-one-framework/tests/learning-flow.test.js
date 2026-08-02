@@ -294,3 +294,35 @@ test('practice feedback can return to the exact lesson without changing mastery'
   assert.equal(app.getState().lessonPhase, 'study');
   assert.equal(app.stats().overallMastery, masteryBefore);
 });
+
+test('returning from knowledge review preserves the active practice session', () => {
+  const root = fakeRoot();
+  const app = createApp(root, fakeStorage());
+  root.click({ action: 'start-practice' });
+  root.click({ action: 'choose-practice-answer', value: 'A' });
+  root.click({ action: 'submit-practice-answer' });
+  root.click({ action: 'review-practice-knowledge' });
+
+  root.click({ action: 'go', view: 'practice' });
+  assert.equal(app.getState().practiceIndex, 0);
+  assert.equal(app.getState().practiceAnswers.length, 1);
+  assert.ok(app.getState().practiceResult, 'the submitted feedback is still available');
+
+  root.click({ action: 'next-practice-question' });
+  assert.equal(app.getState().practiceIndex, 1);
+});
+
+test('practice summary can open an exact weak lesson without changing the score', () => {
+  const root = fakeRoot();
+  const app = createApp(root, fakeStorage());
+  root.click({ action: 'start-practice' });
+  root.click({ action: 'choose-practice-answer', value: 'A' });
+  root.click({ action: 'submit-practice-answer' });
+  root.click({ action: 'next-practice-question' });
+
+  root.click({ action: 'review-practice-section', section: 'c1s1' });
+  assert.equal(app.getState().view, 'learn');
+  assert.equal(app.getState().selectedSectionId, 'c1s1');
+  assert.equal(app.getState().lessonPhase, 'study');
+  assert.equal(app.getState().practiceAnswers.length, 1);
+});

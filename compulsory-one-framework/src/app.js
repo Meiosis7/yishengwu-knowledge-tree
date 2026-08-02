@@ -120,8 +120,7 @@ export function createApp(root, storage = globalThis.localStorage, viewport = gl
     if (!target) return;
     const action = target.dataset.action;
     if (action === 'go') {
-      if (target.dataset.view === 'practice') startPractice();
-      else setState({ view: target.dataset.view, lessonScreen: target.dataset.view === 'learn' ? 'catalog' : state.lessonScreen, result: null });
+      setState({ view: target.dataset.view, lessonScreen: target.dataset.view === 'learn' ? 'catalog' : state.lessonScreen, result: null });
     }
     if (action === 'start-practice' || action === 'restart-practice') startPractice();
     if (action === 'choose-practice-answer' && !state.practiceResult) {
@@ -152,6 +151,16 @@ export function createApp(root, storage = globalThis.localStorage, viewport = gl
       if (question) setState({
         view: 'learn',
         selectedSectionId: question.sectionId,
+        lessonScreen: 'lesson',
+        lessonPhase: 'study',
+        reciteIndex: 0,
+        answerRevealed: false,
+      });
+    }
+    if (action === 'review-practice-section' && getLesson(target.dataset.section)) {
+      setState({
+        view: 'learn',
+        selectedSectionId: target.dataset.section,
         lessonScreen: 'lesson',
         lessonPhase: 'study',
         reciteIndex: 0,

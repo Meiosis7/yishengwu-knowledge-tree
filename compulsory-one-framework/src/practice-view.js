@@ -16,7 +16,7 @@ function renderSummary(state) {
   return `<section class="page practice-page practice-summary">
     <div class="eyebrow"><span></span> PRACTICE COMPLETE</div>
     <div class="practice-summary__score"><small>本轮完成</small><strong>${correct} / ${practiceQuestions.length}</strong><p>先用真实作答暴露问题，再回到对应知识点修补连接。</p></div>
-    ${weakQuestions.length ? `<div class="practice-summary__weak"><h2>建议优先回看</h2>${weakQuestions.map((question) => `<article><span>${esc(question.chapterTitle)}</span><b>${esc(question.sectionTitle)}</b></article>`).join('')}</div>` : '<div class="practice-summary__clear"><b>六章主线已经很稳定</b><p>可以再做一轮，确认答案不是短时记忆。</p></div>'}
+    ${weakQuestions.length ? `<div class="practice-summary__weak"><h2>建议优先回看</h2>${weakQuestions.map((question) => `<button data-action="review-practice-section" data-section="${question.sectionId}"><div><span>${esc(question.chapterTitle)}</span><b>${esc(question.sectionTitle)}</b></div><ul>${question.knowledgePoints.map((point) => `<li>${esc(point)}</li>`).join('')}</ul><em>回看本节 →</em></button>`).join('')}</div>` : '<div class="practice-summary__clear"><b>六章主线已经很稳定</b><p>可以再做一轮，确认答案不是短时记忆。</p></div>'}
     <div class="practice-actions"><button class="button button--primary" data-action="restart-practice"><span>再做一轮</span><b>↻</b></button><button class="button button--ghost" data-action="go" data-view="learn">回到知识梳理</button></div>
   </section>`;
 }
@@ -44,7 +44,7 @@ export function renderPracticeView(state) {
       }).join('')}</div>
       ${submitted ? '' : `<button class="button button--primary practice-submit" data-action="submit-practice-answer" ${selected ? '' : 'disabled'}><span>提交答案</span><b>→</b></button>`}
     </article>
-    ${submitted ? `<section class="practice-feedback ${state.practiceResult.passed ? 'is-pass' : 'is-rebuild'}">
+    ${submitted ? `<section class="practice-feedback ${state.practiceResult.passed ? 'is-pass' : 'is-rebuild'}" role="status" aria-live="polite">
       <header><span>${state.practiceResult.passed ? '✓' : '↻'}</span><div><small>${state.practiceResult.passed ? '回答正确' : '这道题需要重建'}</small><h2>正确答案：${question.answer} · ${esc(correctOption?.label)}</h2></div></header>
       <div class="practice-feedback__grid">
         <article><small>答案解析</small><p>${esc(question.explanation)}</p></article>
