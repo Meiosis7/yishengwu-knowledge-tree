@@ -12,18 +12,19 @@ const state = {
   recallMarks: {},
 };
 
-test('first lesson menu exposes eight unlocked activities in three learning groups', () => {
+test('first lesson menu exposes five direct learning activities without framework activities', () => {
   const html = renderLearnView(state);
 
-  assert.equal((html.match(/data-lesson-activity/g) || []).length, 8);
+  assert.equal((html.match(/data-lesson-activity/g) || []).length, 5);
   assert.match(html, /先建立知识/);
-  assert.match(html, /再形成框架/);
-  assert.match(html, /最后调用知识/);
+  assert.match(html, /巩固与调用/);
   assert.match(html, /推荐按顺序学习，也可以直接选择现在最需要的任务/);
   assert.doesNotMatch(html, /disabled|已锁定/);
   assert.match(html, /data-activity="practice"/);
+  assert.match(html, /data-activity="memory"/);
   assert.match(html, /先做题，再用反馈定位知识断点/);
-  assert.doesNotMatch(html, /data-activity="framework-locate"/);
+  assert.doesNotMatch(html, /data-activity="framework-/);
+  assert.doesNotMatch(html, /框架/);
 });
 
 test('menu lets the learner choose any of twelve recall points', () => {

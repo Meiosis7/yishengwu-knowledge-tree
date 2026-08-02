@@ -49,7 +49,7 @@ export function renderPracticeView(state) {
       <div class="practice-feedback__grid">
         <article><small>答案解析</small><p>${esc(question.explanation)}</p></article>
         <article><small>考查知识点</small><ul>${question.knowledgePoints.map((point) => `<li>${esc(point)}</li>`).join('')}</ul></article>
-        <article><small>框架关系</small><p>${esc(question.frameworkRelation)}</p></article>
+        <article><small>知识关系</small><p>${esc(question.frameworkRelation)}</p></article>
         <article class="practice-feedback__trap"><small>易错边界</small><p>${esc(question.trap)}</p></article>
       </div>
       <div class="practice-actions"><button class="button button--ghost" data-action="review-practice-knowledge">回看对应知识</button><button class="button button--primary" data-action="next-practice-question"><span>${state.practiceIndex + 1 === practiceQuestions.length ? '查看本轮结果' : '下一题'}</span><b>→</b></button></div>

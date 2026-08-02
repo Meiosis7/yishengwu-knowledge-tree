@@ -28,8 +28,9 @@ function pageIdentity(state) {
 
 export function createApp(root, storage = globalThis.localStorage, viewport = globalThis) {
   let progress = loadFrameworkProgress(storage);
+  const requestedView = new URLSearchParams(globalThis.location?.search || '').get('view');
   let state = {
-    view: 'learn',
+    view: requestedView === 'practice' || requestedView === 'mine' ? requestedView : 'learn',
     selectedChapterId: 'c1',
     selectedSectionId: 'c1s1',
     lessonScreen: 'catalog',

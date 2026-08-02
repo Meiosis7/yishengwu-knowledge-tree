@@ -141,7 +141,7 @@ function renderStudy(state, lesson) {
         </article>${relation ? `<div class="lesson-relation" data-lesson-relation><i></i><span>${esc(relation.relation)}</span><i></i></div>` : ''}`;
       }).join('')}
     </div>
-    <aside class="lesson-summary"><span>ONE-LINE FRAMEWORK</span><p>${lesson.nodes.map((node) => esc(node.label)).join(' → ')}</p></aside>
+    <aside class="lesson-summary"><span>ONE-LINE SUMMARY</span><p>${lesson.nodes.map((node) => esc(node.label)).join(' → ')}</p></aside>
     <div class="lesson-actions"><button class="button button--ghost" data-action="back-to-lessons">换一节课</button><button class="button button--primary" data-action="start-recite"><span>开始分段背诵</span><b>→</b></button></div>
   </section>`;
 }
@@ -176,7 +176,7 @@ function renderRetell(state, lesson) {
     ${lessonHeader(lesson, 'WHOLE LESSON RETELL')}
     ${learningPath(2)}
     <article class="lesson-retell">
-      <span>60 SECOND RETELL</span><h1>整节串讲</h1><p>现在撤掉解释，只保留框架支点。沿着关系词，把本节知识完整讲一遍。</p>
+      <span>60 SECOND RETELL</span><h1>整节串讲</h1><p>现在撤掉解释，只保留关键词。沿着关系词，把本节知识完整讲一遍。</p>
       ${outline}
       <div class="retell-question"><small>最后回到核心问题</small><b>${esc(lesson.detail?.coreQuestion || lesson.chapter.question)}</b></div>
       <button class="button button--primary" data-action="finish-lesson"><span>完成本节背诵</span><b>→</b></button>
@@ -193,7 +193,7 @@ function renderComplete(state, lesson) {
       <p>你已经看过完整梳理，并完成了逐点背诵和整节串讲。${hardCount ? `其中 ${hardCount} 个知识点还不熟，做题反馈会帮助你定位最值得回看的断点。` : '下一步先独立做一道题，确认知识能否在新情境中被调用。'}</p>
       <div class="completion-order"><span class="is-current">1 · 做一道题</span><i>→</i><span>2 · 按反馈回看</span><i>→</i><span>3 · 记忆巩固</span></div>
       <div class="lesson-actions"><button class="button button--ghost" data-action="back-to-lessons">学习其他课程</button><button class="button button--primary" data-action="start-practice"><span>做一道题</span><b>→</b></button></div>
-      <a class="memory-after-framework" href="../compulsory-one-memory/">之后进入记忆检查 ↗</a>
+      <a class="memory-after-framework" href="../compulsory-one-memory/">进入记忆检查 ↗</a>
     </article>
   </section>`;
 }

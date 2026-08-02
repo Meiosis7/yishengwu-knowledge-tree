@@ -27,7 +27,7 @@ test('unanswered practice hides knowledge and framework feedback', () => {
   assert.doesNotMatch(html, new RegExp(question.frameworkRelation));
 });
 
-test('submitted practice explains answer, knowledge, framework and error boundary', () => {
+test('submitted practice explains answer, knowledge relation and error boundary', () => {
   const question = practiceQuestions[0];
   const html = renderPracticeView(state({
     practiceChoice: question.answer,
@@ -37,6 +37,8 @@ test('submitted practice explains answer, knowledge, framework and error boundar
 
   assert.match(html, /回答正确/);
   assert.match(html, /考查知识点/);
+  assert.match(html, /知识关系/);
+  assert.doesNotMatch(html, /框架关系/);
   assert.match(html, new RegExp(question.explanation));
   assert.match(html, new RegExp(question.frameworkRelation));
   assert.match(html, new RegExp(question.trap));

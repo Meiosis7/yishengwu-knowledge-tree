@@ -29,13 +29,15 @@ function state(overrides = {}) {
   };
 }
 
-test('app opens with knowledge learning and makes real practice a primary destination', () => {
+test('student shell exposes exactly four primary learning tabs in order', () => {
   const html = renderFrameworkApp(state());
   assert.equal((html.match(/data-lesson-card/g) || []).length, 19);
   assert.match(html, /开始学习第一节/);
-  assert.ok(html.indexOf('学知识') < html.indexOf('做题'));
-  assert.doesNotMatch(html, /data-view="build"[^>]*>[^<]*框架检查/);
-  assert.doesNotMatch(html, /开始搭建今日框架/);
+  const labels = [...html.matchAll(/class="nav-item[^>]*>[\s\S]*?<span>([^<]+)<\/span>/g)].map((match) => match[1]);
+  assert.deepEqual(labels, ['学知识', '背诵', '做题', '我的', '学知识', '背诵', '做题', '我的']);
+  assert.match(html, /<a class="nav-item[^>]*href="\.\.\/compulsory-one-memory\/"[^>]*>[\s\S]*?<span>背诵<\/span><\/a>/);
+  assert.doesNotMatch(html, /data-view="map"/);
+  assert.doesNotMatch(html, /data-view="build"/);
 });
 
 test('primary practice destination renders an exam question without hints', () => {
@@ -69,13 +71,23 @@ test('submitted task gives precise feedback and a next action', () => {
   assert.match(html, /下一项/);
 });
 
-test('my framework shows evidence-based progress and weak nodes', () => {
+test('my learning shows this round practice overview and next learning actions', () => {
   const progress = createFrameworkProgress();
-  progress.weakNodes[frameworkNodes[0].id] = 2;
-  progress.retellCount = 1;
-  const html = renderFrameworkApp(state({ view: 'mine', progress }));
-  assert.match(html, /我的框架/);
-  assert.match(html, /待加固节点/);
-  assert.match(html, new RegExp(frameworkNodes[0].label));
-  assert.match(html, /进入记忆检查/);
+  const html = renderFrameworkApp(state({
+    view: 'mine',
+    progress,
+    practiceAnswers: [
+      { questionId: 'q1', passed: true },
+      { questionId: 'q2', passed: false },
+    ],
+  }));
+  assert.match(html, /我的学习/);
+  assert.match(html, /本轮做题数/);
+  assert.match(html, /正确数/);
+  assert.match(html, /待回看数/);
+  assert.match(html, /2/);
+  assert.doesNotMatch(html, /我的框架/);
+  assert.match(html, /data-action="go" data-view="learn"/);
+  assert.match(html, /href="\.\.\/compulsory-one-memory\/"/);
+  assert.match(html, /data-action="start-practice"/);
 });

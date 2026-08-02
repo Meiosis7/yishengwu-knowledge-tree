@@ -18,6 +18,7 @@ const icons = {
   map: '<circle cx="5" cy="12" r="2.5"/><circle cx="19" cy="6" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="m7.5 11 9-4M7.5 13l9 4"/>',
   build: '<path d="M5 4h14v16H5zM8 8h8M8 12h5M8 16h7"/>',
   practice: '<path d="M7 3h10a2 2 0 0 1 2 2v16H5V5a2 2 0 0 1 2-2zM9 3v3h6V3M8.5 11h7M8.5 15h4"/>',
+  memory: '<path d="M7 3h10a2 2 0 0 1 2 2v16H5V5a2 2 0 0 1 2-2zM8 10h8M8 14h8M8 18h5"/>',
   mine: '<circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/>',
 };
 
@@ -43,8 +44,14 @@ function progressRing(value, label = '已稳定') {
 
 function shell(state, content) {
   const items = [
-    ['learn', '学知识'], ['map', '知识地图'], ['practice', '做题'], ['mine', '我的学习'],
+    { id: 'learn', label: '学知识', kind: 'view' },
+    { id: 'memory', label: '背诵', kind: 'link', href: '../compulsory-one-memory/' },
+    { id: 'practice', label: '做题', kind: 'view' },
+    { id: 'mine', label: '我的', kind: 'view' },
   ];
+  const navItem = (item) => item.kind === 'link'
+    ? `<a class="nav-item" href="${item.href}">${icon(item.id)}<span>${item.label}</span></a>`
+    : `<button class="nav-item ${state.view === item.id ? 'is-active' : ''}" data-action="go" data-view="${item.id}">${icon(item.id)}<span>${item.label}</span></button>`;
   return `<div class="app-shell">
     <header class="topbar">
       <button class="brand" data-action="go" data-view="learn" aria-label="回到学习首页">
@@ -52,16 +59,16 @@ function shell(state, content) {
         <span><b>一生物</b><small>KNOWLEDGE LAB</small></span>
       </button>
       <div class="topbar__mode"><span></span> 必修一 · 分子与细胞</div>
-      <a class="memory-link" href="../compulsory-one-memory/">记忆检查 <span>↗</span></a>
+      <a class="memory-link" href="../compulsory-one-memory/">背诵 <span>↗</span></a>
     </header>
     <div class="workspace">
       <aside class="sidebar" aria-label="主要导航">
-        <nav>${items.map(([view, label]) => `<button class="nav-item ${state.view === view ? 'is-active' : ''}" data-action="go" data-view="${view}">${icon(view)}<span>${label}</span></button>`).join('')}</nav>
+        <nav>${items.map(navItem).join('')}</nav>
         <div class="sidebar__principle"><span>学习回路</span><b>梳理 → 背诵<br>→ 做题 → 回看</b></div>
       </aside>
       <main class="main" id="main-content">${content}</main>
     </div>
-    <nav class="mobile-nav" aria-label="移动端导航">${items.map(([view, label]) => `<button class="nav-item ${state.view === view ? 'is-active' : ''}" data-action="go" data-view="${view}">${icon(view)}<span>${label}</span></button>`).join('')}</nav>
+    <nav class="mobile-nav" aria-label="移动端导航">${items.map(navItem).join('')}</nav>
   </div>`;
 }
 
@@ -200,18 +207,17 @@ function buildView(state) {
 }
 
 function mineView(state) {
-  const stats = frameworkStats(frameworkChapters, frameworkNodes, buildTasks, state.progress);
-  const weakNodes = frameworkNodes.filter((node) => (state.progress.weakNodes[node.id] || 0) > 0).sort((a, b) => state.progress.weakNodes[b.id] - state.progress.weakNodes[a.id]);
+  const answered = state.practiceAnswers.length;
+  const correct = state.practiceAnswers.filter((answer) => answer.passed).length;
+  const review = answered - correct;
   return `<section class="page mine-page">
-    <div class="page-head"><div><div class="eyebrow"><span></span> MY KNOWLEDGE SYSTEM</div><h1>我的框架</h1><p>这里记录的不是“看过多少”，而是你能独立搭回多少。</p></div><button class="button button--primary" data-action="start-daily"><span>继续今日建构</span><b>→</b></button></div>
+    <div class="page-head"><div><div class="eyebrow"><span></span> MY LEARNING</div><h1>我的学习</h1><p>看看这一轮学习进度，选择下一步继续学、背或做题。</p></div><button class="button button--primary" data-action="start-practice"><span>继续做题</span><b>→</b></button></div>
     <div class="dashboard-grid">
-      <article class="mastery-card">${progressRing(stats.overallMastery)}<div><small>全书框架稳定度</small><h2>${stats.completedTasks} / ${stats.totalTasks} 项建构通过</h2><p>完成归类、连接、空图与复述后，章节才会被点亮。</p></div></article>
-      <article class="metric-card"><span>RETELL</span><strong>${stats.retellCount}</strong><p>次完整复述</p></article>
-      <article class="metric-card metric-card--alert"><span>REBUILD</span><strong>${stats.weakNodeCount}</strong><p>个节点待加固</p></article>
+      <article class="metric-card"><span>THIS ROUND</span><strong>${answered}</strong><p>本轮做题数</p></article>
+      <article class="metric-card"><span>CORRECT</span><strong>${correct}</strong><p>正确数</p></article>
+      <article class="metric-card metric-card--alert"><span>REVIEW</span><strong>${review}</strong><p>待回看数</p></article>
     </div>
-    <div class="mine-columns"><section class="chapter-mastery"><header><div><small>CHAPTER STABILITY</small><h2>六章稳定度</h2></div><span>通过四类建构 = 100%</span></header>${stats.chapters.map((chapter, index) => `<button data-action="start-chapter" data-chapter="${chapter.id}" style="--chapter:${frameworkChapters[index].color}"><span>${frameworkChapters[index].number}</span><b>${chapter.title}</b><div><i style="--width:${chapter.mastery}%"></i></div><em>${chapter.mastery}%</em></button>`).join('')}</section>
-      <section class="weak-list"><header><div><small>WEAK LINKS</small><h2>待加固节点</h2></div><button data-action="open-weak-map">在地图中看</button></header>${weakNodes.length ? weakNodes.slice(0, 6).map((node) => `<article><i style="--chapter:${getChapter(node.chapterId).color}"></i><div><small>${node.sectionTitle}</small><b>${node.label}</b><span>${node.memoryCue}</span></div><em>×${state.progress.weakNodes[node.id]}</em></article>`).join('') : '<div class="empty-state"><span>◎</span><b>还没有薄弱记录</b><p>完成一次搭建后，这里会把最需要重建的关系挑出来。</p></div>'}</section></div>
-    <section class="data-card"><div><small>LEARNING LOOP</small><h2>框架和记忆，缺一不可</h2><p>框架搭建器负责“梳理与建立”，记忆检查负责“提取与巩固”。建议先搭一章，再进入记忆检查。</p></div><a class="button button--coral" href="../compulsory-one-memory/">进入记忆检查 <b>↗</b></a><div class="data-actions"><button data-action="export-progress">导出进度</button><label>导入进度<input type="file" data-action="import-progress" accept="application/json"></label><button data-action="reset-progress">重置</button></div></section>
+    <section class="data-card"><div><small>CONTINUE LEARNING</small><h2>下一步想做什么？</h2><p>先学知识，再用背诵巩固，最后通过做题检验理解。</p></div><div class="data-actions"><button data-action="go" data-view="learn">学知识</button><a class="button button--coral" href="../compulsory-one-memory/">背诵 <b>↗</b></a><button data-action="start-practice">做题</button></div></section>
   </section>`;
 }
 

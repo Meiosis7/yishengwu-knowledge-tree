@@ -47,6 +47,22 @@ test('app opens in the lesson catalog and lets the first lesson choose knowledge
   assert.equal(app.getState().answerRevealed, true);
 });
 
+test('query view initializes only direct practice and mine destinations', () => {
+  const originalLocation = globalThis.location;
+  Object.defineProperty(globalThis, 'location', { configurable: true, value: { search: '?view=practice' } });
+  const practiceApp = createApp(fakeRoot(), fakeStorage());
+  assert.equal(practiceApp.getState().view, 'practice');
+
+  Object.defineProperty(globalThis, 'location', { configurable: true, value: { search: '?view=mine' } });
+  const mineApp = createApp(fakeRoot(), fakeStorage());
+  assert.equal(mineApp.getState().view, 'mine');
+
+  Object.defineProperty(globalThis, 'location', { configurable: true, value: { search: '?view=map' } });
+  const defaultApp = createApp(fakeRoot(), fakeStorage());
+  assert.equal(defaultApp.getState().view, 'learn');
+  Object.defineProperty(globalThis, 'location', { configurable: true, value: originalLocation });
+});
+
 test('first lesson can start recall from any selected knowledge point', () => {
   const root = fakeRoot();
   const app = createApp(root, fakeStorage());
@@ -91,27 +107,12 @@ test('confirmations preserve scroll while new learning content resets it', () =>
   assert.deepEqual(scrollCalls.at(-1), { top: 0, behavior: 'instant' });
 });
 
-test('every first lesson framework activity opens directly without changing mastery', () => {
+test('first lesson menu keeps framework activities out of the student flow', () => {
   const root = fakeRoot();
   const app = createApp(root, fakeStorage());
   root.click({ action: 'open-lesson', section: 'c1s1' });
-  const masteryBefore = app.stats().overallMastery;
-
-  for (const [activity, phase] of [
-    ['framework-overview', 'overview'],
-    ['framework-classify', 'classify'],
-    ['framework-connect', 'connect'],
-    ['framework-locate', 'locate'],
-  ]) {
-    root.click({ action: 'select-lesson-activity', activity });
-    assert.equal(app.getState().view, 'lesson-framework');
-    assert.equal(app.getState().lessonFrameworkPhase, phase);
-    assert.equal(app.getState().lessonFrameworkIndex, 0);
-    assert.equal(app.getState().lessonFrameworkResult, null);
-    assert.equal(app.stats().overallMastery, masteryBefore);
-    root.click({ action: 'open-lesson-menu' });
-    assert.equal(app.getState().lessonPhase, 'menu');
-  }
+  assert.doesNotMatch(root.innerHTML, /data-activity="framework-/);
+  assert.doesNotMatch(root.innerHTML, /框架/);
 });
 
 test('lessons without a detailed console still open in study mode', () => {
