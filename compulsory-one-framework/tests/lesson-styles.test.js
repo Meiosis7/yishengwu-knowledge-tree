@@ -75,6 +75,20 @@ test('first lesson console has a dedicated free-choice visual system', () => {
   }
 });
 
+test('practice has dedicated question, feedback and summary treatments', () => {
+  for (const selector of [
+    '.practice-page',
+    '.practice-head',
+    '.practice-card',
+    '.practice-options',
+    '.practice-feedback',
+    '.practice-feedback__grid',
+    '.practice-summary__score',
+  ]) {
+    assert.match(styles, new RegExp(`\\${selector}\\s*\\{`), `missing ${selector}`);
+  }
+});
+
 test('mobile learning layout removes fixed multi-column constraints', () => {
   const mobile = styles.slice(styles.indexOf('@media (max-width: 760px)'));
 
@@ -92,4 +106,5 @@ test('mobile learning layout removes fixed multi-column constraints', () => {
   assert.match(mobile, /\.console-route\s*\{[^}]*grid-template-columns\s*:\s*1fr/s);
   assert.match(mobile, /\.console-activity\s*\{[^}]*grid-template-columns\s*:\s*1fr/s);
   assert.match(mobile, /\.console-recall-picker\s*\{[^}]*grid-template-columns\s*:\s*1fr/s);
+  assert.match(mobile, /\.practice-feedback__grid\s*\{[^}]*grid-template-columns\s*:\s*1fr/s);
 });

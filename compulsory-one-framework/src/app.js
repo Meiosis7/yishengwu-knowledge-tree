@@ -191,6 +191,7 @@ export function createApp(root, storage = globalThis.localStorage, viewport = gl
       if (activity === 'framework-classify') openLessonFrameworkPhase('classify');
       if (activity === 'framework-connect') openLessonFrameworkPhase('connect');
       if (activity === 'framework-locate') openLessonFrameworkPhase('locate');
+      if (activity === 'practice') startPractice();
     }
     if (action === 'start-recite') setState({ lessonPhase: 'recite', reciteIndex: 0, answerRevealed: false, recallMarks: {} });
     if (action === 'reveal-answer') setState({ answerRevealed: true });

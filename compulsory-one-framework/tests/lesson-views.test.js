@@ -16,7 +16,7 @@ test('catalog presents learning first and lists all nineteen lessons', () => {
 
   assert.match(html, /开始学习第一节/);
   assert.equal((html.match(/data-lesson-card/g) || []).length, 19);
-  assert.ok(html.indexOf('知识梳理') < html.indexOf('框架检查'));
+  assert.ok(html.indexOf('知识梳理') < html.indexOf('做题应用'));
   assert.match(html, /class="learn-hero/);
   assert.match(html, /class="lesson-catalog/);
 });
@@ -57,9 +57,11 @@ test('whole lesson retell keeps only the framework cues and offers completion', 
   assert.match(html, /class="lesson-retell/);
 });
 
-test('completion recommends framework check before memory check', () => {
+test('completion recommends a real question before memory check', () => {
   const html = renderLearnView({ ...base, lessonScreen: 'lesson', lessonPhase: 'complete' });
 
-  assert.ok(html.indexOf('进入框架检查') < html.indexOf('进入记忆检查'));
+  assert.ok(html.indexOf('做一道题') < html.indexOf('进入记忆检查'));
+  assert.match(html, /data-action="start-practice"/);
+  assert.doesNotMatch(html, /进入框架检查/);
   assert.match(html, /class="lesson-complete/);
 });

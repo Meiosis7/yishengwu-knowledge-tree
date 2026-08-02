@@ -21,16 +21,28 @@ function state(overrides = {}) {
     activeTask: buildTasks[0],
     response: {},
     result: null,
+    practiceIndex: 0,
+    practiceChoice: null,
+    practiceResult: null,
+    practiceAnswers: [],
     ...overrides,
   };
 }
 
-test('app opens with knowledge learning before framework checking', () => {
+test('app opens with knowledge learning and makes real practice a primary destination', () => {
   const html = renderFrameworkApp(state());
   assert.equal((html.match(/data-lesson-card/g) || []).length, 19);
   assert.match(html, /开始学习第一节/);
-  assert.ok(html.indexOf('学知识') < html.indexOf('框架检查'));
+  assert.ok(html.indexOf('学知识') < html.indexOf('做题'));
+  assert.doesNotMatch(html, /data-view="build"[^>]*>[^<]*框架检查/);
   assert.doesNotMatch(html, /开始搭建今日框架/);
+});
+
+test('primary practice destination renders an exam question without hints', () => {
+  const html = renderFrameworkApp(state({ view: 'practice' }));
+  assert.match(html, /先独立作答/);
+  assert.equal((html.match(/data-practice-option/g) || []).length, 4);
+  assert.doesNotMatch(html, /考查知识点/);
 });
 
 test('map renders three layers and nineteen curriculum sections', () => {

@@ -21,6 +21,9 @@ test('first lesson menu exposes eight unlocked activities in three learning grou
   assert.match(html, /最后调用知识/);
   assert.match(html, /推荐按顺序学习，也可以直接选择现在最需要的任务/);
   assert.doesNotMatch(html, /disabled|已锁定/);
+  assert.match(html, /data-activity="practice"/);
+  assert.match(html, /先做题，再用反馈定位知识断点/);
+  assert.doesNotMatch(html, /data-activity="framework-locate"/);
 });
 
 test('menu lets the learner choose any of twelve recall points', () => {

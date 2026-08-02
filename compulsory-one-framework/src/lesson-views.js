@@ -11,7 +11,7 @@ function learningPath(active = 1) {
   const steps = [
     ['01', '知识梳理', '先看完整解释'],
     ['02', '分段背诵', '逐点遮盖回忆'],
-    ['03', '框架检查', '不看资料重建'],
+    ['03', '做题应用', '先答题再看反馈'],
     ['04', '记忆巩固', '按间隔再次提取'],
   ];
 
@@ -31,11 +31,11 @@ function renderCatalog() {
         <div class="eyebrow"><span></span> STUDY FIRST · TEST LATER</div>
         <p class="learn-kicker">必修一 · 分子与细胞</p>
         <h1>先看懂知识，<br><em>再把它背进脑子里。</em></h1>
-        <p>每节课先展示完整知识梳理和逻辑关系；背熟以后，再进入框架重建与记忆检查。</p>
+        <p>每节课先展示完整知识梳理和逻辑关系；背熟以后，再用真实题目调用知识并按反馈回看。</p>
         <button class="button button--primary" data-action="open-lesson" data-section="${first.id}"><span>开始学习第一节</span><b>→</b></button>
       </div>
       <aside class="learn-hero__manifesto">
-        <span>LEARNING ORDER</span><strong>看懂</strong><i>→</i><strong>背出</strong><i>→</i><strong>重建</strong><i>→</i><strong>巩固</strong>
+        <span>LEARNING ORDER</span><strong>看懂</strong><i>→</i><strong>背出</strong><i>→</i><strong>做题</strong><i>→</i><strong>回看</strong>
         <p>检查永远放在知识输入之后。</p>
       </aside>
     </div>
@@ -190,9 +190,9 @@ function renderComplete(state, lesson) {
     ${lessonHeader(lesson, 'LESSON COMPLETE')}
     <article class="lesson-complete">
       <div class="lesson-complete__mark">✓</div><small>本节输入与背诵完成</small><h1>${esc(lesson.section.title)}</h1>
-      <p>你已经看过完整梳理，并完成了逐点背诵和整节串讲。${hardCount ? `其中 ${hardCount} 个知识点还不熟，框架检查会优先暴露断点。` : '下一步用不看资料的方式确认框架是否真的形成。'}</p>
-      <div class="completion-order"><span class="is-current">1 · 框架检查</span><i>→</i><span>2 · 记忆检查</span></div>
-      <div class="lesson-actions"><button class="button button--ghost" data-action="back-to-lessons">学习其他课程</button><button class="button button--primary" data-action="start-lesson-framework"><span>进入框架检查</span><b>→</b></button></div>
+      <p>你已经看过完整梳理，并完成了逐点背诵和整节串讲。${hardCount ? `其中 ${hardCount} 个知识点还不熟，做题反馈会帮助你定位最值得回看的断点。` : '下一步先独立做一道题，确认知识能否在新情境中被调用。'}</p>
+      <div class="completion-order"><span class="is-current">1 · 做一道题</span><i>→</i><span>2 · 按反馈回看</span><i>→</i><span>3 · 记忆巩固</span></div>
+      <div class="lesson-actions"><button class="button button--ghost" data-action="back-to-lessons">学习其他课程</button><button class="button button--primary" data-action="start-practice"><span>做一道题</span><b>→</b></button></div>
       <a class="memory-after-framework" href="../compulsory-one-memory/">之后进入记忆检查 ↗</a>
     </article>
   </section>`;

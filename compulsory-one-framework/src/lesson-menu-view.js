@@ -33,7 +33,7 @@ const activityGroups = [
     title: '最后调用知识',
     note: '把框架变成做题定位与长期记忆工具',
     activities: [
-      { id: 'framework-locate', number: '07', eyebrow: '题目检索', title: '考题定位', note: '从题干线索找到模块，再调用具体知识点', meta: '3 个高频情境', action: '开始考题定位' },
+      { id: 'practice', number: '07', eyebrow: '真实调用', title: '做一道题', note: '先做题，再用反馈定位知识断点', meta: '先答后看 · 不提前提示', action: '开始做题' },
       { id: 'memory', number: '08', eyebrow: '间隔巩固', title: '记忆检查', note: '按照遗忘规律安排后续提取和复习', meta: '独立记忆工具', action: '进入记忆检查', href: '../compulsory-one-memory/' },
     ],
   },
