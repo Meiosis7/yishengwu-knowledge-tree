@@ -35,12 +35,15 @@ function icon(name) {
 
 function nav(view) {
   const items = [
-    ['today', '今日', 'today'],
-    ['chapters', '章节', 'chapters'],
-    ['library', '知识', 'library'],
-    ['profile', '我的', 'profile'],
+    ['knowledge', '学知识', 'chapters', '../compulsory-one-framework/'],
+    ['today', '背诵', 'today'],
+    ['practice', '做题', 'library', '../compulsory-one-framework/?view=practice'],
+    ['mine', '我的', 'profile', '../compulsory-one-framework/?view=mine'],
   ];
-  return items.map(([id, label, glyph]) => `
+  return items.map(([id, label, glyph, href]) => href ? `
+    <a class="nav-item" href="${href}">
+      ${icon(glyph)}<span>${label}</span>
+    </a>` : `
     <button class="nav-item ${view === id ? 'is-active' : ''}" data-view="${id}" aria-current="${view === id ? 'page' : 'false'}">
       ${icon(glyph)}<span>${label}</span>
     </button>`).join('');
@@ -85,7 +88,7 @@ function renderToday(state) {
           <p>${stats.due ? `其中 ${stats.due} 张记忆已经到期，优先把它们捞回来。` : '今天从核心知识开始，系统会自动交错六章内容。'}</p>
           <button class="primary-action" data-start-session="mixed"><span>开始今日复习</span>${icon('arrow')}</button>
           <small>答案默认隐藏 · 每次评分立即保存</small>
-          <a class="framework-bridge" href="../compulsory-one-framework/"><span><b>还没有形成知识框架？</b><small>先梳理关系，再回来检查记忆</small></span><em>进入知识框架搭建器 ↗</em></a>
+          <a class="knowledge-link" href="../compulsory-one-framework/">回到知识学习 ${icon('arrow')}</a>
         </div>
       </article>
 

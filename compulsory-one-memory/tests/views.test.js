@@ -32,11 +32,24 @@ test('today renders one primary review action and six chapter summaries', () => 
   assert.match(html, /171/);
 });
 
-test('memory home keeps review primary and links to the framework builder', () => {
+test('memory home keeps review primary and links back to knowledge learning', () => {
   const html = renderApp(state());
   assert.match(html, /开始今日复习/);
-  assert.match(html, /进入知识框架搭建器/);
+  assert.match(html, /回到知识学习/);
+  assert.doesNotMatch(html, /知识框架搭建器/);
   assert.match(html, /\.\.\/compulsory-one-framework\//);
+});
+
+test('memory navigation uses the four global learning tabs', () => {
+  const html = renderApp(state());
+  const desktopNavigation = html.match(/<nav aria-label="主导航">([\s\S]*?)<\/nav>/)[1];
+  const labels = [...desktopNavigation.matchAll(/class="nav-item[^>]*>[\s\S]*?<span>([^<]+)<\/span>/g)].map((match) => match[1]);
+
+  assert.deepEqual(labels, ['学知识', '背诵', '做题', '我的']);
+  assert.match(html, /href="\.\.\/compulsory-one-framework\/"[^>]*>[\s\S]*?学知识/);
+  assert.match(html, /data-view="today"[^>]*>[\s\S]*?背诵/);
+  assert.match(html, /href="\.\.\/compulsory-one-framework\/\?view=practice"[^>]*>[\s\S]*?做题/);
+  assert.match(html, /href="\.\.\/compulsory-one-framework\/\?view=mine"[^>]*>[\s\S]*?我的/);
 });
 
 test('chapters view renders all nineteen curriculum sections', () => {
