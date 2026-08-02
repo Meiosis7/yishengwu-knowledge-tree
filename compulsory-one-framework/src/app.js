@@ -10,6 +10,7 @@ import {
 import { applyTaskResult, buildDailyTasks, gradeTask } from './task-engine.js';
 import { getLesson } from './lesson-model.js';
 import { getLessonFramework } from './lesson-framework-model.js';
+import { practiceQuestions } from './practice-data.js';
 import { renderFrameworkApp } from './views.js';
 
 function pageIdentity(state) {
@@ -21,6 +22,7 @@ function pageIdentity(state) {
     return `lesson-framework:${state.selectedSectionId}:${state.lessonFrameworkPhase}:${state.lessonFrameworkIndex}`;
   }
   if (state.view === 'build') return `build:${state.activeTask?.id || ''}`;
+  if (state.view === 'practice') return `practice:${state.practiceIndex}`;
   return state.view;
 }
 
@@ -47,6 +49,10 @@ export function createApp(root, storage = globalThis.localStorage, viewport = gl
     activeTask: null,
     response: {},
     result: null,
+    practiceIndex: 0,
+    practiceChoice: null,
+    practiceResult: null,
+    practiceAnswers: [],
   };
 
   function render(resetScroll = false) {
@@ -68,6 +74,16 @@ export function createApp(root, storage = globalThis.localStorage, viewport = gl
   function startChapterFramework(chapterId) {
     const queue = buildDailyTasks(buildTasks, progress, { chapterId, limit: 4 });
     startQueue(queue.length ? queue : buildTasks.filter((task) => task.chapterId === chapterId));
+  }
+
+  function startPractice() {
+    setState({
+      view: 'practice',
+      practiceIndex: 0,
+      practiceChoice: null,
+      practiceResult: null,
+      practiceAnswers: [],
+    });
   }
 
   function openLessonFrameworkPhase(phase = 'overview') {
@@ -103,7 +119,45 @@ export function createApp(root, storage = globalThis.localStorage, viewport = gl
     const target = event.target.closest('[data-action]');
     if (!target) return;
     const action = target.dataset.action;
-    if (action === 'go') setState({ view: target.dataset.view, lessonScreen: target.dataset.view === 'learn' ? 'catalog' : state.lessonScreen, result: null });
+    if (action === 'go') {
+      if (target.dataset.view === 'practice') startPractice();
+      else setState({ view: target.dataset.view, lessonScreen: target.dataset.view === 'learn' ? 'catalog' : state.lessonScreen, result: null });
+    }
+    if (action === 'start-practice' || action === 'restart-practice') startPractice();
+    if (action === 'choose-practice-answer' && !state.practiceResult) {
+      const question = practiceQuestions[state.practiceIndex];
+      if (question?.options.some((option) => option.id === target.dataset.value)) {
+        setState({ practiceChoice: target.dataset.value });
+      }
+    }
+    if (action === 'submit-practice-answer' && state.practiceChoice && !state.practiceResult) {
+      const question = practiceQuestions[state.practiceIndex];
+      if (question) {
+        const practiceResult = {
+          passed: state.practiceChoice === question.answer,
+          selectedOptionId: state.practiceChoice,
+          correctOptionId: question.answer,
+        };
+        setState({
+          practiceResult,
+          practiceAnswers: [...state.practiceAnswers, { questionId: question.id, passed: practiceResult.passed }],
+        });
+      }
+    }
+    if (action === 'next-practice-question' && state.practiceResult) {
+      setState({ practiceIndex: state.practiceIndex + 1, practiceChoice: null, practiceResult: null });
+    }
+    if (action === 'review-practice-knowledge' && state.practiceResult) {
+      const question = practiceQuestions[state.practiceIndex];
+      if (question) setState({
+        view: 'learn',
+        selectedSectionId: question.sectionId,
+        lessonScreen: 'lesson',
+        lessonPhase: 'study',
+        reciteIndex: 0,
+        answerRevealed: false,
+      });
+    }
     if (action === 'open-lesson') setState({
       view: 'learn',
       selectedSectionId: target.dataset.section,

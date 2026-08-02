@@ -233,3 +233,64 @@ test('a wrong framework connection can be retried', () => {
   assert.equal(app.getState().lessonFrameworkResult, null);
   assert.deepEqual(app.getState().lessonFrameworkResponse, { transitions: {} });
 });
+
+test('practice starts clean and records one answer only after submission', () => {
+  const root = fakeRoot();
+  const app = createApp(root, fakeStorage());
+
+  root.click({ action: 'start-practice' });
+  assert.equal(app.getState().view, 'practice');
+  assert.equal(app.getState().practiceIndex, 0);
+  assert.equal(app.getState().practiceChoice, null);
+  assert.deepEqual(app.getState().practiceAnswers, []);
+
+  root.click({ action: 'submit-practice-answer' });
+  assert.equal(app.getState().practiceResult, null);
+  assert.deepEqual(app.getState().practiceAnswers, []);
+
+  root.click({ action: 'choose-practice-answer', value: 'B' });
+  root.click({ action: 'submit-practice-answer' });
+  assert.equal(app.getState().practiceResult.passed, true);
+  assert.equal(app.getState().practiceAnswers.length, 1);
+
+  root.click({ action: 'submit-practice-answer' });
+  assert.equal(app.getState().practiceAnswers.length, 1, 'duplicate submissions do not duplicate the score');
+});
+
+test('practice advances, clears the choice and can restart after its summary', () => {
+  const root = fakeRoot();
+  const app = createApp(root, fakeStorage());
+  root.click({ action: 'start-practice' });
+
+  const answers = ['B', 'D', 'A', 'A', 'C', 'B'];
+  for (const answer of answers) {
+    root.click({ action: 'choose-practice-answer', value: answer });
+    root.click({ action: 'submit-practice-answer' });
+    root.click({ action: 'next-practice-question' });
+  }
+
+  assert.equal(app.getState().practiceIndex, 6);
+  assert.equal(app.getState().practiceChoice, null);
+  assert.equal(app.getState().practiceResult, null);
+  assert.equal(app.getState().practiceAnswers.length, 6);
+
+  root.click({ action: 'restart-practice' });
+  assert.equal(app.getState().practiceIndex, 0);
+  assert.deepEqual(app.getState().practiceAnswers, []);
+});
+
+test('practice feedback can return to the exact lesson without changing mastery', () => {
+  const root = fakeRoot();
+  const app = createApp(root, fakeStorage());
+  const masteryBefore = app.stats().overallMastery;
+  root.click({ action: 'start-practice' });
+  root.click({ action: 'choose-practice-answer', value: 'A' });
+  root.click({ action: 'submit-practice-answer' });
+  root.click({ action: 'review-practice-knowledge' });
+
+  assert.equal(app.getState().view, 'learn');
+  assert.equal(app.getState().selectedSectionId, 'c1s1');
+  assert.equal(app.getState().lessonScreen, 'lesson');
+  assert.equal(app.getState().lessonPhase, 'study');
+  assert.equal(app.stats().overallMastery, masteryBefore);
+});
