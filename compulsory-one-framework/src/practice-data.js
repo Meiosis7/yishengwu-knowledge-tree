@@ -1,0 +1,96 @@
+export const practiceQuestions = [
+  {
+    id: 'practice-c1', chapterId: 'c1', sectionId: 'c1s1', chapterTitle: '走近细胞', sectionTitle: '细胞是生命活动的基本单位',
+    stem: '下列关于细胞与生命活动关系的叙述，正确的是（　）',
+    options: [
+      { id: 'A', label: '病毒没有细胞结构，因此它的生命活动与细胞无关' },
+      { id: 'B', label: '单细胞生物依靠一个细胞完成各项生命活动' },
+      { id: 'C', label: '多细胞生物的每个细胞都能独立完成全部生命活动' },
+      { id: 'D', label: '细胞是所有生物结构和功能的基本单位' },
+    ],
+    answer: 'B',
+    knowledgePoints: ['生命活动离不开细胞', '单细胞与多细胞生物的生命活动'],
+    explanation: '单细胞生物的一个细胞就是一个个体，能独立完成生命活动；多细胞生物依靠已分化细胞之间的协作完成生命活动。',
+    frameworkRelation: '生命活动 → 由细胞承担 → 单细胞独立完成 / 多细胞协作完成。',
+    trap: '“所有生物”范围过大。病毒没有细胞结构，必须寄生在活细胞中才能生活。',
+  },
+  {
+    id: 'practice-c2', chapterId: 'c2', sectionId: 'c2s4', chapterTitle: '组成细胞的分子', sectionTitle: '蛋白质是生命活动的主要承担者',
+    stem: '蛋白质结构多样性的直接原因不包括（　）',
+    options: [
+      { id: 'A', label: '组成蛋白质的氨基酸种类不同' },
+      { id: 'B', label: '氨基酸的排列顺序不同' },
+      { id: 'C', label: '肽链盘曲、折叠形成的空间结构不同' },
+      { id: 'D', label: '氨基酸都含有氨基和羧基' },
+    ],
+    answer: 'D',
+    knowledgePoints: ['蛋白质结构多样性', '氨基酸与蛋白质的关系'],
+    explanation: '氨基酸的种类、数量、排列顺序以及肽链的盘曲折叠方式不同，共同形成蛋白质结构的多样性。',
+    frameworkRelation: '氨基酸差异 → 肽链差异 → 空间结构差异 → 蛋白质功能多样。',
+    trap: '“都含有氨基和羧基”是氨基酸结构的共同点，解释的是统一性，不是多样性。',
+  },
+  {
+    id: 'practice-c3', chapterId: 'c3', sectionId: 'c3s2', chapterTitle: '细胞的基本结构', sectionTitle: '细胞器之间的分工合作',
+    stem: '参与分泌蛋白合成、加工和运输的结构顺序是（　）',
+    options: [
+      { id: 'A', label: '核糖体 → 内质网 → 高尔基体 → 细胞膜' },
+      { id: 'B', label: '核糖体 → 高尔基体 → 内质网 → 细胞膜' },
+      { id: 'C', label: '内质网 → 核糖体 → 高尔基体 → 细胞膜' },
+      { id: 'D', label: '高尔基体 → 内质网 → 核糖体 → 细胞膜' },
+    ],
+    answer: 'A',
+    knowledgePoints: ['分泌蛋白的合成与运输', '细胞器之间的分工合作'],
+    explanation: '核糖体合成肽链，内质网初步加工并形成运输囊泡，高尔基体进一步加工、分类和包装，囊泡再与细胞膜融合。',
+    frameworkRelation: '合成 → 初加工与运输 → 深加工与分装 → 胞吐，体现细胞器分工合作。',
+    trap: '核糖体负责“合成”，内质网在高尔基体之前；不要只背细胞器名称而忽略过程方向。',
+  },
+  {
+    id: 'practice-c4', chapterId: 'c4', sectionId: 'c4s2', chapterTitle: '细胞的物质输入和输出', sectionTitle: '主动运输与胞吞、胞吐',
+    stem: '小肠上皮细胞逆浓度梯度吸收某种离子。该运输方式通常需要（　）',
+    options: [
+      { id: 'A', label: '载体蛋白和细胞提供能量' },
+      { id: 'B', label: '通道蛋白，但不消耗能量' },
+      { id: 'C', label: '磷脂双分子层，不需要蛋白质' },
+      { id: 'D', label: '细胞膜内陷形成囊泡' },
+    ],
+    answer: 'A',
+    knowledgePoints: ['主动运输的条件', '运输方向与能量、蛋白质的关系'],
+    explanation: '逆浓度梯度运输属于主动运输，通常需要载体蛋白参与，并消耗细胞代谢产生的能量。',
+    frameworkRelation: '运输方向（逆梯度）→ 判定主动运输 → 需要载体和能量。',
+    trap: '“借助蛋白质”不能单独判定主动运输；协助扩散也需要蛋白质，关键先看是否逆浓度梯度。',
+  },
+  {
+    id: 'practice-c5', chapterId: 'c5', sectionId: 'c5s2', chapterTitle: '细胞的能量供应和利用', sectionTitle: '细胞的能量“货币”ATP',
+    stem: '下列关于ATP的叙述，正确的是（　）',
+    options: [
+      { id: 'A', label: 'ATP是细胞中唯一的能源物质' },
+      { id: 'B', label: 'ATP在细胞中含量很多，可长期储存能量' },
+      { id: 'C', label: 'ATP与ADP的快速转化有利于细胞及时供能' },
+      { id: 'D', label: 'ATP水解时需要吸收能量' },
+    ],
+    answer: 'C',
+    knowledgePoints: ['ATP与ADP的相互转化', 'ATP的能量中介作用'],
+    explanation: 'ATP在细胞内含量不高，却能与ADP快速相互转化，把放能反应与吸能反应联系起来，为生命活动及时供能。',
+    frameworkRelation: '放能反应 → 合成ATP → ATP水解 → 驱动吸能反应。',
+    trap: 'ATP是直接能源物质而非唯一能源物质，也不是长期储能物质；ATP水解释放能量。',
+  },
+  {
+    id: 'practice-c6', chapterId: 'c6', sectionId: 'c6s2', chapterTitle: '细胞的生命历程', sectionTitle: '细胞的分化',
+    stem: '同一个体的神经细胞与肌细胞在形态和功能上不同，主要原因是（　）',
+    options: [
+      { id: 'A', label: '两种细胞含有的遗传信息完全不同' },
+      { id: 'B', label: '两种细胞中基因的选择性表达不同' },
+      { id: 'C', label: '神经细胞已经失去全部分裂能力' },
+      { id: 'D', label: '肌细胞含有的染色体数量更多' },
+    ],
+    answer: 'B',
+    knowledgePoints: ['细胞分化的实质', '遗传信息与基因表达'],
+    explanation: '同一个体不同体细胞的遗传信息通常相同，细胞分化的实质是不同细胞中基因进行选择性表达。',
+    frameworkRelation: '相同遗传信息 → 不同基因选择性表达 → 蛋白质不同 → 形态和功能差异。',
+    trap: '细胞分化通常不改变遗传信息和染色体数目，改变的是哪些基因被表达。',
+  },
+];
+
+export function getPracticeQuestion(id) {
+  return practiceQuestions.find((question) => question.id === id);
+}
